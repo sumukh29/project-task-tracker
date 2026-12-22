@@ -19,8 +19,8 @@ three of the active ones. Good places to start: `NOVA-6` is blocked by an unfini
 
 | Role | Email | Password |
 |------|-------|----------|
-| Manager | manager@demo.test | **[gautam: your DEMO_PASSWORD from Render]** |
-| Member | member@demo.test | **[gautam: the same password]** |
+| Manager | manager@demo.test | demo123 |
+| Member | member@demo.test | demo123 |
 
 ## Stack
 
