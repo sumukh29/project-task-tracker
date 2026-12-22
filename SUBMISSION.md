@@ -4,13 +4,13 @@ Fill this in and commit it. This is the first file we open.
 
 ## Links
 
-- **GitHub repository:** <public repo URL>
-- **Live application:** <deployed URL>
+- **GitHub repository:** https://github.com/sumukh29/project-task-tracker
+- **Live application:** https://project-task-tracker-77l0.onrender.com
 
 ## Notes for the reviewer
 
-<Anything we should know before opening the link — e.g. your host sleeps when idle and the first
-request can take up to a minute.>
+The free server sleeps after 15 minutes without visitors. The first page can then take about a minute to
+load, and it is quick after that.
 
 ## Demo credentials
 

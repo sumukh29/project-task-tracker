@@ -1,8 +1,8 @@
 # Schema
 
-> **Draft wording, 2026-12-22. Proposed by Claude, confirmed by gautam the same day.** The tables and constraints
-> below were tried on a scratch PostgreSQL 16 database and refused the bad data they are meant to
-> refuse. No migration exists yet. Update this file if the real one differs, and put it in your own words.
+> **Draft wording, 2026-12-22.** Proposed by Claude, confirmed by gautam. Put it in your own words
+> before submitting. Built so far, in `server/migrations/`: `users`, `sessions`, `projects`,
+> `project_members`, `tasks` and `task_events`. The other tables arrive with the features that use them.
 
 ## Table by table: what columns and types does each one have?
 
@@ -166,8 +166,9 @@ Three details worth being able to explain:
   still have tasks. The application must unassign them first, which is where it writes the history. A
   silent cascade would lose those entries.
 - **Each change and its history entry are saved in one transaction**, so neither exists without the other.
-- **Moving to Done locks the task and its blockers.** Otherwise someone could reopen a blocker at the
-  same moment.
+- **Every change to a project or its tasks locks the project's row first**, so changes inside one
+  project happen one at a time. That covers task numbers, archiving during an edit, and later someone
+  reopening a blocker while its dependent task moves to Done. See decision 10.
 
 One limit to be honest about: the triggers stop the application and everyone using it, but the
 database's own administrator could still switch them off.

@@ -100,6 +100,16 @@
   generated queries. TypeScript catches mismatched fields between server and browser. The cost is more
   typing for simple queries.
 
+## Decision 10: Changes lock the whole project, not single tasks
+
+- **Status:** made by Claude while building session 2; to be confirmed by gautam
+- **Chose:** Every change to a project or its tasks first locks the project's row until it is saved.
+- **Rejected:** Locking only the tasks involved, which the first table design suggested.
+- **Why:** Several rules involve more than one row: task numbers, archiving, membership, and blocking
+  tasks. One lock covers all of them, and there is one rule to remember. The cost is that two changes in
+  the same project wait for each other. Each takes milliseconds and reading never waits, so a team this
+  size should not notice.
+
 ## Smaller rules, also confirmed
 
 - **Status moves are exactly those in the brief.** In Review cannot go back to In Progress, because the
