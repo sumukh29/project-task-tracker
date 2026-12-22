@@ -119,7 +119,8 @@
 - **A Done task cannot be given an unfinished blocker.** Reopen it first.
 - **Longer blocking loops (A → B → C → A) are not detected.** The brief lists that as a stretch idea.
   Direct two-way blocking is refused.
-- **Overdue** means the due date is before today in one company time zone, set in configuration. Weeks
+- **Overdue** means the due date is before today in one company time zone, set by
+  `COMPANY_TIME_ZONE` (India's by default). Weeks
   start on Monday, and "due this week" runs from today to Sunday, so it never overlaps with overdue.
 - **Everyone sees alerts for the overdue tasks they can see.** Only assignees can dismiss one, and only
   for themselves.
