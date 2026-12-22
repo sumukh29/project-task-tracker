@@ -4,7 +4,7 @@ import { messageOf } from './api';
 import { AlertsLink } from './AlertsLink';
 import { useAuth } from './auth';
 import { AlertsPage } from './pages/AlertsPage';
-import { HomePage } from './pages/HomePage';
+import { DashboardPage } from './pages/DashboardPage';
 import { PeoplePage } from './pages/PeoplePage';
 import { ProjectPage } from './pages/ProjectPage';
 import { ProjectsPage } from './pages/ProjectsPage';
@@ -25,7 +25,7 @@ export function App() {
       <header>
         <strong>Task Tracker</strong>
         <nav>
-          <NavLink to="/">Home</NavLink>
+          <NavLink to="/">Dashboard</NavLink>
           <NavLink to="/my-tasks">My tasks</NavLink>
           <NavLink to="/tasks" end>All tasks</NavLink>
           <NavLink to="/projects">Projects</NavLink>
@@ -40,7 +40,7 @@ export function App() {
       <main className="page">
         {error && <p className="error" role="alert">{error}</p>}
         <Routes>
-          <Route path="/" element={<HomePage />} />
+          <Route path="/" element={<DashboardPage />} />
           <Route path="/alerts" element={<AlertsPage />} />
           <Route path="/projects" element={<ProjectsPage />} />
           <Route path="/projects/:id" element={<ProjectPage />} />

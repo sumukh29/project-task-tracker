@@ -125,3 +125,10 @@ export async function api<T = void>(method: string, path: string, body?: unknown
 export function messageOf(error: unknown): string {
   return error instanceof ApiError ? error.message : 'Could not reach the server. Try again.';
 }
+
+export interface Dashboard {
+  totals: { open: number; overdue: number; dueThisWeek: number; completedThisWeek: number };
+  byStatus: Record<Status, number>;
+  byAssignee: { id: number | null; name: string; open: number; overdue: number }[];
+  completions: { weekStart: string; count: number }[];
+}

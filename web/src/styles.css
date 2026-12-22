@@ -89,3 +89,25 @@ blockquote { margin: 0.35rem 0; padding: 0.5rem 0.75rem; background: var(--surfa
 .bulk { padding: 0.75rem; margin: 0.75rem 0; background: var(--surface); border: 1px solid var(--accent); border-radius: 6px; }
 .bulk form { display: flex; flex-wrap: wrap; align-items: end; max-width: none; margin-top: 0.5rem; }
 .notice ul { margin: 0.35rem 0 0; padding-left: 1.25rem; }
+
+.tiles { grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 0.75rem; }
+.tile { padding: 0.75rem 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
+.tile dd { font-size: 2rem; font-weight: 600; }
+.tile .tile-link { font-size: 0.9rem; font-weight: 400; }
+
+.weekly { display: flex; margin: 0; padding: 1rem; list-style: none; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
+.weekly li { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; min-height: 11rem; }
+.weekly-column { width: 24px; border-radius: 4px 4px 0 0; background: var(--accent); }
+.weekly li:hover .weekly-column { opacity: 0.75; }
+.weekly-value { font-weight: 600; }
+.weekly-label { align-self: stretch; min-height: 2.6rem; padding-top: 0.35rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.8rem; text-align: center; }
+
+.columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 0 2rem; }
+.bars th:last-child, .bars td:last-child { width: 70%; }
+.bar-row { display: flex; align-items: center; gap: 0.5rem; }
+.bar { height: 14px; border-radius: 0 4px 4px 0; background: var(--accent); }
+
+@media (max-width: 40rem) {
+  nav { order: 1; flex-basis: 100%; }
+  .who { margin-left: auto; }
+}
