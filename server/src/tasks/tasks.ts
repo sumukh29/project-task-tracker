@@ -118,6 +118,8 @@ export function updateTask(db: Db, user: User, id: number, changes: Partial<Task
         oldValue: before[field],
         newValue,
       });
+      // A new due date is a new deadline, so its overdue alert must be able to appear again.
+      if (field === 'dueDate') await tx.query('DELETE FROM alert_dismissals WHERE task_id = $1', [id]);
     }
     return getTask(tx, user, id);
   });

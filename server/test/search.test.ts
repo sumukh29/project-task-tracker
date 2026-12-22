@@ -1,15 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { today } from '../src/tasks/overdue.js';
-import { resetDatabase, signIn } from './helpers.js';
+import { daysFromToday, resetDatabase, signIn } from './helpers.js';
 
 let maya: Awaited<ReturnType<typeof signIn>>; // manager, id 1
 let sam: typeof maya; // member of Website only, id 2
-
-function daysFromToday(days: number): string {
-  const date = new Date(`${today()}T00:00:00Z`);
-  date.setUTCDate(date.getUTCDate() + days);
-  return date.toISOString().slice(0, 10);
-}
 
 beforeEach(async () => {
   await resetDatabase();

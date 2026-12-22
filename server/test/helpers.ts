@@ -5,6 +5,7 @@ import { createApp } from '../src/app.js';
 import { hashPassword } from '../src/auth/passwords.js';
 import { createDb } from '../src/db.js';
 import { migrate } from '../src/migrate.js';
+import { today } from '../src/tasks/overdue.js';
 
 const url = process.env.TEST_DATABASE_URL;
 if (!url) throw new Error('Set TEST_DATABASE_URL to an empty database. The tests erase it.');
@@ -39,4 +40,11 @@ export async function signIn(email: string) {
   const agent = request.agent(app);
   await agent.post('/api/auth/login').send({ email, password: PASSWORD }).expect(200);
   return agent;
+}
+
+/** A due date relative to the company's today, such as -1 for yesterday. */
+export function daysFromToday(days: number): string {
+  const date = new Date(`${today()}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
 }

@@ -6,11 +6,15 @@ import { HttpError } from '../errors.js';
 import { getProject, listProjects } from '../projects/projects.js';
 import { idFrom, optionalText, requiredText } from '../validation.js';
 import { addComment, deleteTask, moveTask } from './actions.js';
+import { countAlerts, dismissAlert, listAlerts } from './alerts.js';
 import { assign, unassign } from './assignees.js';
 import { addBlocker, listBlockers, removeBlocker, unfinished } from './blockers.js';
+import { changeTasks } from './bulk.js';
+import { toCsv } from './csv.js';
 import { listTimeline } from './history.js';
 import { legalMoves } from './lifecycle.js';
-import { listColleagues, PAGE_SIZE, searchTasks } from './search.js';
+import { today } from './overdue.js';
+import { listColleagues, PAGE_SIZE, searchAllTasks, searchTasks } from './search.js';
 import { createTask, getTaskToRead, listProjectTasks, updateTask } from './tasks.js';
 
 const taskFields = {
@@ -29,6 +33,24 @@ const taskChanges = z.strictObject(taskFields).partial();
 const status = z.enum(['backlog', 'in_progress', 'in_review', 'blocked', 'done'], 'Choose a valid status');
 const move = z.strictObject({ status });
 const comment = z.strictObject({ body: requiredText('Comment', 5000) });
+
+const bodyId = z.int('Choose a valid id').positive('Choose a valid id').max(2_147_483_647, 'Choose a valid id');
+const bulk = z.strictObject({
+  taskIds: z
+    .array(bodyId, 'Select at least one task')
+    .min(1, 'Select at least one task')
+    .max(100, 'Select at most 100 tasks')
+    .transform((ids) => [...new Set(ids)]),
+  change: z.discriminatedUnion(
+    'type',
+    [
+      z.strictObject({ type: z.literal('status'), status }),
+      z.strictObject({ type: z.literal(['assign', 'unassign']), userId: bodyId }),
+      z.strictObject({ type: z.literal('dueDate'), dueDate: taskFields.dueDate }),
+    ],
+    'Choose a change to make',
+  ),
+});
 
 const filterId = z.coerce.number('Choose a valid filter').int().positive().max(2_147_483_647);
 const search = z.object({
@@ -80,6 +102,31 @@ export function taskRoutes(db: Db): Router {
     const { filters, order, page } = readSearch(req.query, req.user!.id);
     const { tasks, total } = await searchTasks(db, req.user!, filters, order, page);
     res.json({ tasks, total, page, pageSize: PAGE_SIZE });
+  });
+
+  router.get('/tasks/export.csv', async (req, res) => {
+    const { filters, order } = readSearch(req.query, req.user!.id);
+    const tasks = await searchAllTasks(db, req.user!, filters, order);
+    res.attachment(`tasks-${today()}.csv`).type('text/csv').send(toCsv(tasks));
+  });
+
+  // The request succeeds even when tasks are refused. The answer says what happened to each.
+  router.post('/tasks/bulk', async (req, res) => {
+    const { taskIds, change } = bulk.parse(req.body);
+    res.json({ results: await changeTasks(db, req.user!, taskIds, change) });
+  });
+
+  router.get('/alerts', async (req, res) => {
+    res.json({ alerts: await listAlerts(db, req.user!) });
+  });
+
+  router.get('/alerts/count', async (req, res) => {
+    res.json({ count: await countAlerts(db, req.user!) });
+  });
+
+  router.post('/tasks/:id/dismiss-alert', async (req, res) => {
+    await dismissAlert(db, req.user!, idFrom(req.params.id));
+    res.status(204).end();
   });
 
   router.get('/tasks/filter-options', async (req, res) => {

@@ -74,6 +74,13 @@ export async function searchTasks(
   return { tasks: rows.map(toTask), total: count.rows[0]!.total };
 }
 
+/** Every match, without pages, for the CSV export. */
+export async function searchAllTasks(db: Db, user: User, filters: TaskFilters, order: TaskOrder): Promise<Task[]> {
+  const { where, params } = whereTasks(user, filters);
+  const { rows } = await db.query<TaskRow>(`${SELECT_TASK} WHERE ${where} ${orderBy(order)}`, params);
+  return rows.map(toTask);
+}
+
 function orderBy({ sort, direction }: TaskOrder): string {
   // Tasks without a due date always go last. The id settles ties, so that no task
   // appears on two pages or on none.

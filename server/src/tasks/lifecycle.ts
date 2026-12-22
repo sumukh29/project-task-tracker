@@ -8,7 +8,7 @@ export interface LifecycleTask {
   blockedFrom: Status | null;
 }
 
-const LABELS: Record<Status, string> = {
+export const STATUS_LABELS: Record<Status, string> = {
   backlog: 'Backlog',
   in_progress: 'In Progress',
   in_review: 'In Review',
@@ -35,12 +35,12 @@ export function legalMoves(task: LifecycleTask, unfinishedBlockers: string[]): S
 
 /** Refuses an illegal move with a message explaining why. Uses the same rules as legalMoves. */
 export function checkMove(task: LifecycleTask, to: Status, unfinishedBlockers: string[]): void {
-  if (to === task.status) throw new HttpError(409, `This task is already ${LABELS[to]}`);
+  if (to === task.status) throw new HttpError(409, `This task is already ${STATUS_LABELS[to]}`);
 
   const next = nextStatuses(task);
   if (!next.includes(to)) {
-    const options = next.map((status) => LABELS[status]).join(' or ');
-    throw new HttpError(409, `A task that is ${LABELS[task.status]} can only move to ${options}, not to ${LABELS[to]}`);
+    const options = next.map((status) => STATUS_LABELS[status]).join(' or ');
+    throw new HttpError(409, `A task that is ${STATUS_LABELS[task.status]} can only move to ${options}, not to ${STATUS_LABELS[to]}`);
   }
   if (to === 'done' && unfinishedBlockers.length > 0) {
     throw new HttpError(409, `This task cannot be Done until its blocking tasks are: ${unfinishedBlockers.join(', ')}`);
