@@ -1,18 +1,16 @@
 import type { FormEvent } from 'react';
-import type { Person } from '../api';
+import type { FilterOptions, Person } from '../api';
 import { PRIORITY_LABELS, STATUS_LABELS } from '../labels';
-import { useLoad } from '../useLoad';
 
 interface Props {
+  options?: FilterOptions;
   search: URLSearchParams;
   /** Changes some filters and goes back to the first page. An empty value removes a filter. */
   onChange(changes: Record<string, string>): void;
   hideAssignee?: boolean;
 }
 
-export function TaskFilters({ search, onChange, hideAssignee }: Props) {
-  const { data, error } = useLoad<{ projects: Person[]; people: Person[] }>('/tasks/filter-options');
-
+export function TaskFilters({ options: choices, search, onChange, hideAssignee }: Props) {
   function searchText(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     onChange({ text: String(new FormData(event.currentTarget).get('text')).trim() });
@@ -37,7 +35,6 @@ export function TaskFilters({ search, onChange, hideAssignee }: Props) {
 
   return (
     <>
-      {error && <p className="error">{error}</p>}
       {/* The key refills the box when the address changes, such as with the Back button. */}
       <form className="filters" role="search" key={search.get('text')} onSubmit={searchText}>
         <label>
@@ -47,10 +44,10 @@ export function TaskFilters({ search, onChange, hideAssignee }: Props) {
         <button>Search</button>
       </form>
       <div className="filters">
-        {select('project', 'Project', named(data?.projects))}
+        {select('project', 'Project', named(choices?.projects))}
         {select('status', 'Status', Object.entries(STATUS_LABELS))}
         {select('priority', 'Priority', Object.entries(PRIORITY_LABELS))}
-        {!hideAssignee && select('assignee', 'Assigned to', [['none', 'Nobody'], ...named(data?.people)])}
+        {!hideAssignee && select('assignee', 'Assigned to', [['none', 'Nobody'], ...named(choices?.people)])}
         <label>
           Sort by
           <select value={sort} onChange={(event) => changeSort(event.target.value)}>

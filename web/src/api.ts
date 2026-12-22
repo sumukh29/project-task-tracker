@@ -48,6 +48,22 @@ export interface TaskPage {
   pageSize: number;
 }
 
+export interface FilterOptions {
+  projects: { id: number; name: string }[];
+  people: Person[];
+}
+
+export type BulkChange =
+  | { type: 'status'; status: Status }
+  | { type: 'assign' | 'unassign'; userId: number }
+  | { type: 'dueDate'; dueDate: string | null };
+
+export interface BulkResult {
+  taskId: number;
+  ok: boolean;
+  error: string | null;
+}
+
 export type Blocker = Pick<Task, 'id' | 'key' | 'title' | 'status'>;
 
 export interface TimelineEntry {
@@ -88,6 +104,9 @@ export class ApiError extends Error {
   }
 }
 
+/** Sent on the window after every change, so that the alert count can stay up to date. */
+export const CHANGED_EVENT = 'tracker:changed';
+
 /** Calls the server and returns its JSON, or throws an ApiError with the server's message. */
 export async function api<T = void>(method: string, path: string, body?: unknown): Promise<T> {
   const response = await fetch(`/api${path}`, {
@@ -99,6 +118,7 @@ export async function api<T = void>(method: string, path: string, body?: unknown
   if (!response.ok) {
     throw new ApiError(response.status, data?.error ?? 'The server did not respond properly. Try again.');
   }
+  if (method !== 'GET') window.dispatchEvent(new Event(CHANGED_EVENT));
   return data as T;
 }
 

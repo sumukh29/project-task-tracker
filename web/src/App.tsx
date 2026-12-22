@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { Navigate, NavLink, Route, Routes } from 'react-router';
 import { messageOf } from './api';
+import { AlertsLink } from './AlertsLink';
 import { useAuth } from './auth';
+import { AlertsPage } from './pages/AlertsPage';
 import { HomePage } from './pages/HomePage';
 import { PeoplePage } from './pages/PeoplePage';
 import { ProjectPage } from './pages/ProjectPage';
@@ -27,6 +29,7 @@ export function App() {
           <NavLink to="/my-tasks">My tasks</NavLink>
           <NavLink to="/tasks" end>All tasks</NavLink>
           <NavLink to="/projects">Projects</NavLink>
+          <AlertsLink />
           {isManager && <NavLink to="/people">People</NavLink>}
         </nav>
         <span className="who">{user.name}</span>
@@ -38,6 +41,7 @@ export function App() {
         {error && <p className="error" role="alert">{error}</p>}
         <Routes>
           <Route path="/" element={<HomePage />} />
+          <Route path="/alerts" element={<AlertsPage />} />
           <Route path="/projects" element={<ProjectsPage />} />
           <Route path="/projects/:id" element={<ProjectPage />} />
           <Route path="/my-tasks" element={<TasksPage key="mine" mine />} />
