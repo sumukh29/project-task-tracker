@@ -130,3 +130,19 @@ earlier work and fixed them, with tests for the server ones.
 
 None had been built. Claude suggested cycle detection, search by task key and a drag-and-drop board, and
 recommended only the first two. "yes" approved those two.
+
+## Improving the look
+
+### Prompt
+
+> can we improve the ui? making it more professional and good for submitting for a take home assignment of a company hiring process
+
+### What you got
+
+A restyle of every page with plain CSS and a few small components in `web/src/ui/`: a side menu, status and
+priority labels, a two-column task page and readable dates. No server code changed.
+
+### What you corrected
+
+- Claude's first version cut off the "Sort by" choices and wrapped names in the menu. Both showed up in screenshots
+  and were fixed before the change was pushed.
