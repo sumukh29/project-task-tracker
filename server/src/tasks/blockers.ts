@@ -1,5 +1,5 @@
 import type { PoolClient } from 'pg';
-import { inTransaction, violates, type Db, type Queryable } from '../db.js';
+import { inTransaction, type Db, type Queryable } from '../db.js';
 import { HttpError } from '../errors.js';
 import type { User } from '../users/users.js';
 import { recordEvent } from './history.js';
@@ -29,31 +29,48 @@ export function unfinished(blockers: Blocker[]): string[] {
   return blockers.filter((blocker) => blocker.status !== 'done').map((blocker) => blocker.key);
 }
 
-export async function addBlocker(db: Db, user: User, taskId: number, blockerId: number): Promise<void> {
-  if (taskId === blockerId) throw new HttpError(400, 'A task cannot block itself');
-  try {
-    await inTransaction(db, async (tx) => {
-      const task = await lockTask(tx, user, taskId);
-      const blocker = await getTask(tx, user, blockerId);
-      if (blocker.projectId !== task.projectId) {
-        throw new HttpError(400, 'A blocking task must be in the same project');
-      }
-      if (task.status === 'done' && blocker.status !== 'done') {
-        throw new HttpError(409, 'This task is already Done. Reopen it before adding an unfinished blocking task.');
-      }
-      const { rowCount } = await tx.query(
-        `INSERT INTO task_dependencies (task_id, blocked_by_task_id, project_id) VALUES ($1, $2, $3)
-         ON CONFLICT (task_id, blocked_by_task_id) DO NOTHING`,
-        [taskId, blockerId, task.projectId],
-      );
-      if (rowCount) await recordEvent(tx, taskId, user.id, { type: 'blocker_added', subjectTaskId: blockerId });
-    });
-  } catch (error) {
-    if (violates(error, 'task_dependencies_one_direction')) {
-      throw new HttpError(409, 'That task is already blocked by this one, so neither could ever finish');
+export function addBlocker(db: Db, user: User, taskId: number, blockerId: number): Promise<void> {
+  return inTransaction(db, async (tx) => {
+    if (taskId === blockerId) throw new HttpError(400, 'A task cannot block itself');
+    const task = await lockTask(tx, user, taskId);
+    const blocker = await getTask(tx, user, blockerId);
+    if (blocker.projectId !== task.projectId) {
+      throw new HttpError(400, 'A blocking task must be in the same project');
     }
-    throw error;
-  }
+    if (task.status === 'done' && blocker.status !== 'done') {
+      throw new HttpError(409, 'This task is already Done. Reopen it before adding an unfinished blocking task.');
+    }
+    if (await waitsFor(tx, blockerId, taskId)) {
+      throw new HttpError(
+        409,
+        `${blocker.key} is already waiting for ${task.key}, directly or through other tasks, so neither could ever finish`,
+      );
+    }
+    const { rowCount } = await tx.query(
+      `INSERT INTO task_dependencies (task_id, blocked_by_task_id, project_id) VALUES ($1, $2, $3)
+       ON CONFLICT (task_id, blocked_by_task_id) DO NOTHING`,
+      [taskId, blockerId, task.projectId],
+    );
+    if (rowCount) await recordEvent(tx, taskId, user.id, { type: 'blocker_added', subjectTaskId: blockerId });
+  });
+}
+
+/**
+ * Follows the chain of blocking tasks, however long, to see whether one task waits for another.
+ * The project is locked, so nobody can add another link between this check and the insert.
+ */
+async function waitsFor(tx: PoolClient, taskId: number, otherId: number): Promise<boolean> {
+  const { rowCount } = await tx.query(
+    // UNION, unlike UNION ALL, skips tasks already found, so this always ends, even in a loop.
+    `WITH RECURSIVE waiting_for AS (
+       SELECT blocked_by_task_id AS id FROM task_dependencies WHERE task_id = $1
+       UNION
+       SELECT d.blocked_by_task_id FROM task_dependencies d JOIN waiting_for w ON d.task_id = w.id
+     )
+     SELECT 1 FROM waiting_for WHERE id = $2`,
+    [taskId, otherId],
+  );
+  return rowCount === 1;
 }
 
 export function removeBlocker(db: Db, user: User, taskId: number, blockerId: number): Promise<void> {

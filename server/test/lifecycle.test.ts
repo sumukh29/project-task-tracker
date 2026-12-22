@@ -90,6 +90,22 @@ describe('through the API', () => {
     await sam.put('/api/tasks/2/blockers/1').expect(409); // each blocking the other
   });
 
+  it('refuses a loop of blockers of any length, but allows two routes to the same task', async () => {
+    for (const title of ['Third', 'Fourth']) {
+      await sam.post('/api/projects/1/tasks').send({ title }).expect(201); // ids 3 and 4
+    }
+    await sam.put('/api/tasks/1/blockers/2').expect(204);
+    await sam.put('/api/tasks/2/blockers/3').expect(204);
+    await sam.put('/api/tasks/3/blockers/4').expect(204);
+    const refused = await sam.put('/api/tasks/4/blockers/1').expect(409);
+    expect(refused.body.error).toMatch(/^WEB-1 is already waiting for WEB-4/);
+    await sam.put('/api/tasks/1/blockers/4').expect(204); // not a loop: 1 waits for 4 both ways
+
+    await sam.delete('/api/tasks/2/blockers/3').expect(204);
+    await sam.delete('/api/tasks/1/blockers/4').expect(204);
+    await sam.put('/api/tasks/4/blockers/1').expect(204); // the chain is broken, so this is fine now
+  });
+
   it('refuses an unfinished blocker on a task that is Done', async () => {
     await move(1, 'in_progress', 'in_review', 'done');
     await sam.put('/api/tasks/1/blockers/2').expect(409);
