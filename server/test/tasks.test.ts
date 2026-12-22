@@ -35,6 +35,14 @@ it('gives tasks created at the same moment different numbers', async () => {
   expect(body.tasks.map((task: { key: string }) => task.key)).toEqual(['WEB-1', 'WEB-2', 'WEB-3', 'WEB-4', 'WEB-5']);
 });
 
+it('explains a value that cannot be saved instead of failing', async () => {
+  const create = (body: object) => sam.post('/api/projects/1/tasks').send(body);
+  await create({ title: 'Zero byte \u0000' }).expect(400);
+  await create({ title: 'Year zero', dueDate: '0000-01-01' }).expect(400);
+  await create({ title: 'Huge', description: 'x'.repeat(200_000) }).expect(413);
+  await sam.get('/api/tasks/%E0').expect(400);
+});
+
 it('hides tasks from people outside the project', async () => {
   await sam.post('/api/projects/1/tasks').send({ title: 'Private' }).expect(201);
   await lee.post('/api/projects/1/tasks').send({ title: 'Sneaky' }).expect(404);
