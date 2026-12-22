@@ -1,5 +1,6 @@
 import { inTransaction, violates, type Db, type Queryable } from '../db.js';
 import { HttpError } from '../errors.js';
+import { unassignFromProject } from '../tasks/assignees.js';
 import type { User } from '../users/users.js';
 import { lockActiveProject, visibleProjects } from './access.js';
 
@@ -123,6 +124,7 @@ export async function removeMember(db: Db, user: User, projectId: number, member
     if (project.ownerId === memberId) {
       throw new HttpError(409, 'The owner cannot be removed. Choose another owner first.');
     }
+    await unassignFromProject(tx, user, projectId, memberId);
     await tx.query('DELETE FROM project_members WHERE project_id = $1 AND user_id = $2', [projectId, memberId]);
   });
 }

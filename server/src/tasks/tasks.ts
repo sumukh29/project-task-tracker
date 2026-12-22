@@ -4,6 +4,7 @@ import { lockActiveProject, visibleProjects } from '../projects/access.js';
 import type { User } from '../users/users.js';
 import { recordEvent } from './history.js';
 import type { Status } from './lifecycle.js';
+import { isOverdue } from './overdue.js';
 
 export type Priority = 'low' | 'medium' | 'high' | 'urgent';
 
@@ -17,6 +18,7 @@ export interface TaskInput {
 export interface Task extends TaskInput {
   id: number;
   projectId: number;
+  projectName: string;
   /** The readable name, such as WEB-12. */
   key: string;
   status: Status;
@@ -25,21 +27,33 @@ export interface Task extends TaskInput {
   updatedAt: Date;
   /** Set only on deleted tasks, which only managers can open. */
   deletedAt: Date | null;
+  assignees: { id: number; name: string }[];
+  overdue: boolean;
 }
 
-const SELECT_TASK = `
-  SELECT t.id, t.project_id AS "projectId", p.key || '-' || t.number AS key,
+/** A task as the database returns it, before toTask. */
+export type TaskRow = Omit<Task, 'overdue'>;
+
+export const SELECT_TASK = `
+  SELECT t.id, t.project_id AS "projectId", p.name AS "projectName", p.key || '-' || t.number AS key,
          t.title, t.description, t.priority, t.status, t.blocked_from AS "blockedFrom",
          t.due_date AS "dueDate", t.created_at AS "createdAt", t.updated_at AS "updatedAt",
-         t.deleted_at AS "deletedAt"
+         t.deleted_at AS "deletedAt",
+         (SELECT coalesce(json_agg(json_build_object('id', u.id, 'name', u.name) ORDER BY u.name, u.id), '[]')
+            FROM task_assignees a JOIN users u ON u.id = a.user_id
+           WHERE a.task_id = t.id) AS assignees
     FROM tasks t JOIN projects p ON p.id = t.project_id`;
 
+export function toTask(row: TaskRow): Task {
+  return { ...row, overdue: isOverdue(row) };
+}
+
 export async function listProjectTasks(db: Db, projectId: number, deleted = false): Promise<Task[]> {
-  const { rows } = await db.query<Task>(
+  const { rows } = await db.query<TaskRow>(
     `${SELECT_TASK} WHERE t.project_id = $1 AND (t.deleted_at IS NOT NULL) = $2 ORDER BY t.number`,
     [projectId, deleted],
   );
-  return rows;
+  return rows.map(toTask);
 }
 
 /** Finds a task that can be worked on. A deleted task counts as not found. */
@@ -56,9 +70,9 @@ export async function getTaskToRead(db: Queryable, user: User, id: number): Prom
 
 async function getTaskEvenDeleted(db: Queryable, user: User, id: number): Promise<Task> {
   const params: unknown[] = [id];
-  const { rows } = await db.query<Task>(`${SELECT_TASK} WHERE t.id = $1 AND ${visibleProjects(user, params)}`, params);
+  const { rows } = await db.query<TaskRow>(`${SELECT_TASK} WHERE t.id = $1 AND ${visibleProjects(user, params)}`, params);
   if (!rows[0]) throw new HttpError(404, 'Task not found');
-  return rows[0];
+  return toTask(rows[0]);
 }
 
 export function createTask(db: Db, user: User, projectId: number, input: TaskInput): Promise<Task> {
