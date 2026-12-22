@@ -10,7 +10,8 @@ export const PAGE_SIZE = 20;
 export interface TaskFilters {
   text?: string;
   projectId?: number;
-  status?: Status;
+  /** One status, or 'open' for everything that is not Done. */
+  status?: Status | 'open';
   priority?: Priority;
   /** A person's id, or 'none' for tasks nobody is assigned to. */
   assignee?: number | 'none';
@@ -41,7 +42,8 @@ export function whereTasks(user: User, filters: TaskFilters): { where: string; p
     conditions.push(`(t.title ILIKE ${pattern} OR t.description ILIKE ${pattern})`);
   }
   if (filters.projectId) conditions.push(`t.project_id = ${value(filters.projectId)}`);
-  if (filters.status) conditions.push(`t.status = ${value(filters.status)}`);
+  if (filters.status === 'open') conditions.push("t.status <> 'done'");
+  else if (filters.status) conditions.push(`t.status = ${value(filters.status)}`);
   if (filters.priority) conditions.push(`t.priority = ${value(filters.priority)}`);
   if (filters.assignee === 'none') {
     conditions.push('NOT EXISTS (SELECT 1 FROM task_assignees a WHERE a.task_id = t.id)');

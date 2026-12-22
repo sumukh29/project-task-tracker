@@ -19,7 +19,7 @@ export function DashboardPage() {
       <p className="muted">Everything in the active projects you can see. Weeks start on Monday.</p>
 
       <dl className="tiles">
-        <Tile label="Open tasks" value={totals.open} />
+        <Tile label="Open tasks" value={totals.open} link={<Link to="/tasks?status=open">See open tasks</Link>} />
         <Tile
           label="Overdue"
           value={totals.overdue}
@@ -50,7 +50,7 @@ export function DashboardPage() {
             headings={['Person', 'Open tasks']}
             rows={byAssignee.map((person) => ({
               id: String(person.id),
-              label: <Link to={`/tasks?assignee=${person.id ?? 'none'}`}>{person.name}</Link>,
+              label: <Link to={`/tasks?status=open&assignee=${person.id ?? 'none'}`}>{person.name}</Link>,
               value: person.open,
               note: person.overdue > 0 ? `${person.overdue} overdue` : undefined,
             }))}

@@ -45,7 +45,7 @@ export function TaskFilters({ options: choices, search, onChange, hideAssignee }
       </form>
       <div className="filters">
         {select('project', 'Project', named(choices?.projects))}
-        {select('status', 'Status', Object.entries(STATUS_LABELS))}
+        {select('status', 'Status', [['open', 'Not done'], ...Object.entries(STATUS_LABELS)])}
         {select('priority', 'Priority', Object.entries(PRIORITY_LABELS))}
         {!hideAssignee && select('assignee', 'Assigned to', [['none', 'Nobody'], ...named(choices?.people)])}
         <label>

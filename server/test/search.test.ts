@@ -69,6 +69,13 @@ describe('filters', () => {
     expect(await titles(maya, 'assignee=none&project=1&text=late')).toEqual(['Late']);
   });
 
+  it('can list everything that is not Done', async () => {
+    for (const status of ['in_progress', 'in_review', 'done']) {
+      await maya.post('/api/tasks/1/status').send({ status }).expect(200);
+    }
+    expect(await titles(maya, 'status=open')).toEqual(['App late', 'Due today', 'No date']);
+  });
+
   it('counts a task as overdue only after its due date, and not once it is Done', async () => {
     expect(await titles(maya, 'overdue=true')).toEqual(['App late', 'Late']);
     for (const status of ['in_progress', 'in_review', 'done']) {

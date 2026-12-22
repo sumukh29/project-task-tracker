@@ -56,7 +56,7 @@ const filterId = z.coerce.number('Choose a valid filter').int().positive().max(2
 const search = z.object({
   text: z.string().trim().max(200, 'Search for at most 200 characters').optional(),
   project: filterId.optional(),
-  status: status.optional(),
+  status: z.union([z.literal('open'), status], 'Choose a valid status').optional(),
   priority: taskFields.priority.optional(),
   assignee: z.union([z.literal(['me', 'none']), filterId], 'Choose a valid assignee').optional(),
   overdue: z.literal('true').optional(),
