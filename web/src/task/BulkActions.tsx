@@ -84,7 +84,7 @@ export function BulkReport({ outcomes }: { outcomes: Outcome[] }) {
       <ul>
         {outcomes.map(({ task, error }) => (
           <li key={task.id}>
-            {task.key} {task.title}: {error ? <span className="error">rejected. {error}</span> : 'done'}
+            {task.key} {task.title}: {error ? <span className="error">rejected. {error}</span> : 'changed'}
           </li>
         ))}
       </ul>
