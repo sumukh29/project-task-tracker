@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { NavLink, useLocation } from 'react-router';
 import { CHANGED_EVENT } from './api';
+import { Icon } from './ui/Icon';
 import { useLoad } from './useLoad';
 
 /** The menu link with the number of overdue alerts. Refreshes after any change or page move. */
@@ -21,7 +22,8 @@ export function AlertsLink() {
 
   return (
     <NavLink to="/alerts">
-      Alerts{data && data.count > 0 && <> <span className="badge">{data.count}</span></>}
+      <Icon name="alerts" />Alerts
+      {data && data.count > 0 && <span className="badge">{data.count}</span>}
     </NavLink>
   );
 }

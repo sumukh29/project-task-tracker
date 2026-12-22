@@ -4,6 +4,7 @@ import type { FilterOptions, Person, TaskPage } from '../api';
 import { BulkActions, BulkReport, type Outcome } from '../task/BulkActions';
 import { TaskFilters } from '../task/TaskFilters';
 import { TaskTable } from '../task/TaskTable';
+import { PageHeader } from '../ui/PageHeader';
 import { useLoad } from '../useLoad';
 
 /**
@@ -29,7 +30,10 @@ export function TasksPage({ mine }: { mine?: boolean }) {
 
   return (
     <>
-      <h1>{mine ? 'My tasks' : 'All tasks'}</h1>
+      <PageHeader
+        title={mine ? 'My tasks' : 'All tasks'}
+        intro={mine ? 'Everything assigned to you, across all projects.' : 'Every task in the active projects you can see.'}
+      />
       <TaskFilters options={options.data} search={search} onChange={change} hideAssignee={mine} />
       {(error ?? options.error) && <p className="error">{error ?? options.error}</p>}
       {!data && !error && <p>Loading…</p>}
@@ -72,17 +76,19 @@ function Results({ data, people, exportPath, onPage, onChange }: ResultsProps) {
 
   return (
     <>
-      <div className="actions">
+      <div className="actions list-bar">
         <span role="status">{total === 1 ? '1 task matches' : `${total} tasks match`}</span>
-        {total > 0 && <a href={exportPath} download>Export as CSV</a>}
+        {total > 0 && <a className="button" href={exportPath} download>Export as CSV</a>}
       </div>
       {outcomes.length > 0 && <BulkReport outcomes={outcomes} />}
       {selectedTasks.length > 0 && <BulkActions selected={selectedTasks} people={people} onDone={finish} />}
       {tasks.length > 0 && (
-        <TaskTable tasks={tasks} showProject selection={{ selected, onChange: setSelected }} />
+        <div className="panel flush">
+          <TaskTable tasks={tasks} showProject selection={{ selected, onChange: setSelected }} />
+        </div>
       )}
       {(pages > 1 || page > 1) && (
-        <div className="actions">
+        <div className="actions pages">
           <button className="plain" disabled={page <= 1} onClick={() => onPage(Math.min(page - 1, pages))}>Previous</button>
           <span>Page {page} of {pages}</span>
           <button className="plain" disabled={page >= pages} onClick={() => onPage(page + 1)}>Next</button>

@@ -3,13 +3,14 @@ import { Link, useNavigate, useParams } from 'react-router';
 import { api, changedFields, type Project, type Task, type TaskDetails, type User } from '../api';
 import { useAuth } from '../auth';
 import { Form } from '../Form';
-import { PRIORITY_LABELS, STATUS_LABELS } from '../labels';
 import { Assignees } from '../task/Assignees';
 import { Blockers } from '../task/Blockers';
 import { DueDate } from '../task/DueDate';
 import { StatusMoves } from '../task/StatusMoves';
 import { Timeline } from '../task/Timeline';
 import { TaskFields, taskFromForm } from '../TaskFields';
+import { PageHeader } from '../ui/PageHeader';
+import { PriorityLabel, StatusLabel } from '../ui/TaskLabels';
 import { useAction } from '../useAction';
 import { useLoad } from '../useLoad';
 
@@ -45,47 +46,62 @@ function TaskView({ task, blockers, moves, timeline, onChange }: TaskDetails & {
 
   return (
     <>
-      <p><Link to={`/projects/${task.projectId}`}>{data?.project.name ?? 'Project'}</Link></p>
-      <h1>{task.title} <span className="muted">{task.key}</span></h1>
+      <p className="small"><Link to={`/projects/${task.projectId}`}>{data?.project.name ?? 'Project'}</Link></p>
+      <PageHeader title={task.title} detail={task.key} />
       {task.deletedAt && <p className="notice">This task was deleted. Its history is kept, and only managers can see it.</p>}
       {data?.project.archivedAt && <p className="notice">This project is archived, so its tasks are read-only.</p>}
 
-      {editing ? (
-        <>
-          <Form button="Save task" onSubmit={(values) => save(editing, values)}><TaskFields task={editing} /></Form>
-          <button className="plain below" onClick={() => setEditing(null)}>Cancel</button>
-        </>
-      ) : (
-        <>
-          <dl>
-            <dt>Status</dt><dd>{STATUS_LABELS[task.status]}</dd>
-            <dt>Priority</dt><dd>{PRIORITY_LABELS[task.priority]}</dd>
-            <dt>Due</dt><dd><DueDate task={task} /></dd>
-          </dl>
-          <p className="prose">{task.description || 'No description.'}</p>
-          {!readOnly && <StatusMoves task={task} moves={moves} onChange={onChange} />}
-          {!readOnly && (
-            <div className="actions">
-              <button className="plain" onClick={() => setEditing(task)}>Edit task</button>
-              {user?.role === 'manager' && <DeleteTask id={task.id} projectId={task.projectId} />}
-            </div>
-          )}
-        </>
-      )}
+      <div className="split">
+        <div className="stack">
+          <section className="panel">
+            {editing ? (
+              <>
+                <h2>Edit task</h2>
+                <Form button="Save task" onSubmit={(values) => save(editing, values)}><TaskFields task={editing} /></Form>
+                <button className="plain" onClick={() => setEditing(null)}>Cancel</button>
+              </>
+            ) : (
+              <>
+                <h2>Description</h2>
+                <p className={task.description ? 'prose' : 'muted'}>{task.description || 'No description.'}</p>
+                {!readOnly && (
+                  <div className="actions">
+                    <button className="plain" onClick={() => setEditing(task)}>Edit task</button>
+                    {user?.role === 'manager' && <DeleteTask id={task.id} projectId={task.projectId} />}
+                  </div>
+                )}
+              </>
+            )}
+          </section>
 
-      <Assignees task={task} members={data?.members ?? []} readOnly={readOnly} onChange={onChange} />
-      <Blockers task={task} blockers={blockers} readOnly={readOnly} onChange={onChange} />
+          <section className="panel">
+            <h2>Timeline</h2>
+            <Timeline entries={timeline} />
+            {!readOnly && (
+              <Form button="Add comment" onSubmit={comment} clearAfter>
+                <label>
+                  Comment (cannot be edited or deleted later)
+                  <textarea name="body" rows={3} maxLength={5000} required />
+                </label>
+              </Form>
+            )}
+          </section>
+        </div>
 
-      <h2>Timeline</h2>
-      <Timeline entries={timeline} />
-      {!readOnly && (
-        <Form button="Add comment" onSubmit={comment} clearAfter>
-          <label>
-            Comment (cannot be edited or deleted later)
-            <textarea name="body" rows={3} maxLength={5000} required />
-          </label>
-        </Form>
-      )}
+        <aside className="stack">
+          <section className="panel">
+            <h2>Details</h2>
+            <dl className="details">
+              <dt>Status</dt><dd><StatusLabel status={task.status} /></dd>
+              <dt>Priority</dt><dd><PriorityLabel priority={task.priority} /></dd>
+              <dt>Due</dt><dd><DueDate task={task} /></dd>
+            </dl>
+            {!readOnly && <StatusMoves task={task} moves={moves} onChange={onChange} />}
+          </section>
+          <Assignees task={task} members={data?.members ?? []} readOnly={readOnly} onChange={onChange} />
+          <Blockers task={task} blockers={blockers} readOnly={readOnly} onChange={onChange} />
+        </aside>
+      </div>
     </>
   );
 }

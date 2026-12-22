@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import type { Task } from '../api';
-import { PRIORITY_LABELS, STATUS_LABELS } from '../labels';
+import { PriorityLabel, StatusLabel } from '../ui/TaskLabels';
 import { DueDate } from './DueDate';
 
 interface Props {
@@ -56,11 +56,11 @@ export function TaskTable({ tasks, showProject, selection }: Props) {
                   />
                 </td>
               )}
-              <td className="nowrap">{task.key}</td>
-              <td><Link to={`/tasks/${task.id}`}>{task.title}</Link></td>
-              {showProject && <td>{task.projectName}</td>}
-              <td className="nowrap">{STATUS_LABELS[task.status]}</td>
-              <td>{PRIORITY_LABELS[task.priority]}</td>
+              <td className="nowrap muted">{task.key}</td>
+              <td className="title-cell"><Link to={`/tasks/${task.id}`}>{task.title}</Link></td>
+              {showProject && <td className="project-cell">{task.projectName}</td>}
+              <td><StatusLabel status={task.status} /></td>
+              <td><PriorityLabel priority={task.priority} /></td>
               <td>{task.assignees.map((person) => person.name).join(', ') || <span className="muted">Nobody</span>}</td>
               <td className="nowrap"><DueDate task={task} /></td>
             </tr>

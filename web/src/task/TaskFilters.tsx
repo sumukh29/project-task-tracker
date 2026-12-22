@@ -34,9 +34,9 @@ export function TaskFilters({ options: choices, search, onChange, hideAssignee }
   }
 
   return (
-    <>
+    <div className="panel">
       {/* The key refills the box when the address changes, such as with the Back button. */}
-      <form className="filters" role="search" key={search.get('text')} onSubmit={searchText}>
+      <form className="search" role="search" key={search.get('text')} onSubmit={searchText}>
         <label>
           Search titles and descriptions, or a task key
           <input name="text" type="search" maxLength={200} defaultValue={search.get('text') ?? ''} />
@@ -51,12 +51,12 @@ export function TaskFilters({ options: choices, search, onChange, hideAssignee }
         <label>
           Sort by
           <select value={sort} onChange={(event) => changeSort(event.target.value)}>
-            <option value="due-asc">Due date, soonest first</option>
-            <option value="due-desc">Due date, latest first</option>
-            <option value="priority-desc">Priority, highest first</option>
-            <option value="priority-asc">Priority, lowest first</option>
-            <option value="updated-desc">Last update, newest first</option>
-            <option value="updated-asc">Last update, oldest first</option>
+            <option value="due-asc">Due soonest</option>
+            <option value="due-desc">Due latest</option>
+            <option value="priority-desc">Highest priority</option>
+            <option value="priority-asc">Lowest priority</option>
+            <option value="updated-desc">Newest update</option>
+            <option value="updated-asc">Oldest update</option>
           </select>
         </label>
         <label className="check">
@@ -68,6 +68,6 @@ export function TaskFilters({ options: choices, search, onChange, hideAssignee }
           Overdue only
         </label>
       </div>
-    </>
+    </div>
   );
 }

@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import { api, type Blocker, type Task } from '../api';
 import { Form } from '../Form';
-import { STATUS_LABELS } from '../labels';
+import { StatusLabel } from '../ui/TaskLabels';
 import { useAction } from '../useAction';
 import { useLoad } from '../useLoad';
 
@@ -26,26 +26,28 @@ export function Blockers({ task, blockers, readOnly, onChange }: Props) {
   }
 
   return (
-    <>
+    <section className="panel">
       <h2>Blocking tasks</h2>
       {blockers.length === 0
-        ? <p>Nothing is blocking this task.</p>
-        : <p>These must be Done before this task can be.</p>}
-      <ul className="members">
-        {blockers.map((blocker) => (
-          <li key={blocker.id}>
-            <span>
-              <Link to={`/tasks/${blocker.id}`}>{blocker.key} {blocker.title}</Link>{' '}
-              <span className="muted">{STATUS_LABELS[blocker.status]}</span>
-            </span>
-            {!readOnly && (
-              <button className="plain" disabled={busy} onClick={() => run(() => remove(blocker))}>
-                Remove <span className="visually-hidden">{blocker.key}</span>
-              </button>
-            )}
-          </li>
-        ))}
-      </ul>
+        ? <p className="muted">Nothing is blocking this task.</p>
+        : <p className="muted">These must be Done before this task can be.</p>}
+      {blockers.length > 0 && (
+        <ul className="members">
+          {blockers.map((blocker) => (
+            <li key={blocker.id}>
+              <span>
+                <Link to={`/tasks/${blocker.id}`}>{blocker.key} {blocker.title}</Link>{' '}
+                <StatusLabel status={blocker.status} />
+              </span>
+              {!readOnly && (
+                <button className="plain compact" disabled={busy} onClick={() => run(() => remove(blocker))}>
+                  Remove <span className="visually-hidden">{blocker.key}</span>
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
       {error && <p className="error" role="alert">{error}</p>}
       {!readOnly && choices.length > 0 && (
         <details>
@@ -66,6 +68,6 @@ export function Blockers({ task, blockers, readOnly, onChange }: Props) {
           </Form>
         </details>
       )}
-    </>
+    </section>
   );
 }

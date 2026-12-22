@@ -42,7 +42,7 @@ export function BulkActions({ selected, people, onDone }: Props) {
   }
 
   return (
-    <section className="bulk" aria-label="Change selected tasks">
+    <section className="panel bulk" aria-label="Change selected tasks">
       <strong>{selected.length} selected</strong>
       <Form button={`Apply to ${selected.length}`} onSubmit={apply}>
         <label>

@@ -1,5 +1,5 @@
 import type { Priority, Status, TimelineEntry } from '../api';
-import { PRIORITY_LABELS, STATUS_LABELS } from '../labels';
+import { dayLabel, PRIORITY_LABELS, STATUS_LABELS, timeLabel } from '../labels';
 
 const FIELD_LABELS: Record<string, string> = {
   title: 'title',
@@ -13,6 +13,7 @@ function valueLabel(field: string | null, value: string | null): string {
   if (!value) return 'nothing';
   if (field === 'status') return STATUS_LABELS[value as Status];
   if (field === 'priority') return PRIORITY_LABELS[value as Priority];
+  if (field === 'due_date') return dayLabel(value);
   return `“${value}”`;
 }
 
@@ -47,7 +48,7 @@ export function Timeline({ entries }: { entries: TimelineEntry[] }) {
         <li key={entry.id}>
           <p className="prose"><strong>{entry.actorName}</strong> {describe(entry)}</p>
           {entry.body && <blockquote className="prose">{entry.body}</blockquote>}
-          <time className="muted" dateTime={entry.createdAt}>{new Date(entry.createdAt).toLocaleString()}</time>
+          <time className="muted small" dateTime={entry.createdAt}>{timeLabel(entry.createdAt)}</time>
         </li>
       ))}
     </ol>

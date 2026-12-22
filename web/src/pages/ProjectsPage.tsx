@@ -3,6 +3,7 @@ import { api, type Project, type User } from '../api';
 import { useAuth } from '../auth';
 import { Form } from '../Form';
 import { ProjectFields } from '../ProjectFields';
+import { PageHeader } from '../ui/PageHeader';
 import { useLoad } from '../useLoad';
 
 export function ProjectsPage() {
@@ -14,30 +15,36 @@ export function ProjectsPage() {
   if (error) return <p className="error">{error}</p>;
   return (
     <>
-      <h1>{archived ? 'Archived projects' : 'Projects'}</h1>
-      <p>
+      <PageHeader title={archived ? 'Archived projects' : 'Projects'}>
         {archived
-          ? <Link to="/projects">Show active projects</Link>
-          : <Link to="/projects?show=archived">Show archived projects</Link>}
-      </p>
+          ? <Link className="button" to="/projects">Show active projects</Link>
+          : <Link className="button" to="/projects?show=archived">Show archived projects</Link>}
+      </PageHeader>
       {data?.projects.length === 0 && (
-        <p>{archived ? 'No projects are archived.' : 'There are no projects for you yet.'}</p>
+        <p className="panel empty">{archived ? 'No projects are archived.' : 'There are no projects for you yet.'}</p>
       )}
       {data && data.projects.length > 0 && (
-        <table>
-          <thead>
-            <tr><th>Key</th><th>Name</th><th>Owner</th></tr>
-          </thead>
-          <tbody>
-            {data.projects.map((project) => (
-              <tr key={project.id}>
-                <td>{project.key}</td>
-                <td><Link to={`/projects/${project.id}`}>{project.name}</Link></td>
-                <td>{project.ownerName}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <div className="panel flush">
+          <div className="scroll">
+            <table>
+              <thead>
+                <tr><th>Key</th><th>Name</th><th>Owner</th></tr>
+              </thead>
+              <tbody>
+                {data.projects.map((project) => (
+                  <tr key={project.id}>
+                    <td className="muted">{project.key}</td>
+                    <td className="title-cell">
+                      <Link to={`/projects/${project.id}`}>{project.name}</Link>
+                      {project.description && <div className="muted small">{project.description}</div>}
+                    </td>
+                    <td className="nowrap">{project.ownerName}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
       )}
       {user?.role === 'manager' && !archived && <NewProject />}
     </>
@@ -56,11 +63,11 @@ function NewProject() {
 
   if (error) return <p className="error">{error}</p>;
   return (
-    <>
+    <section className="panel">
       <h2>New project</h2>
       <Form button="Create project" onSubmit={create}>
         <ProjectFields people={data?.users ?? []} />
       </Form>
-    </>
+    </section>
   );
 }

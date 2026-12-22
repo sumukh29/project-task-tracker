@@ -1,5 +1,6 @@
 import { api, type Person, type Task } from '../api';
 import { Form } from '../Form';
+import { Person as PersonName } from '../ui/Person';
 import { useAction } from '../useAction';
 
 interface Props {
@@ -22,21 +23,23 @@ export function Assignees({ task, members, readOnly, onChange }: Props) {
   }
 
   return (
-    <>
+    <section className="panel">
       <h2>Assigned to</h2>
-      {task.assignees.length === 0 && <p>Nobody is assigned to this task.</p>}
-      <ul className="members">
-        {task.assignees.map((person) => (
-          <li key={person.id}>
-            {person.name}
-            {!readOnly && (
-              <button className="plain" disabled={busy} onClick={() => run(() => remove(person))}>
-                Unassign <span className="visually-hidden">{person.name}</span>
-              </button>
-            )}
-          </li>
-        ))}
-      </ul>
+      {task.assignees.length === 0 && <p className="muted">Nobody is assigned to this task.</p>}
+      {task.assignees.length > 0 && (
+        <ul className="members">
+          {task.assignees.map((person) => (
+            <li key={person.id}>
+              <PersonName name={person.name} />
+              {!readOnly && (
+                <button className="plain compact" disabled={busy} onClick={() => run(() => remove(person))}>
+                  Unassign <span className="visually-hidden">{person.name}</span>
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
       {error && <p className="error" role="alert">{error}</p>}
       {!readOnly && others.length > 0 && (
         <details>
@@ -57,6 +60,6 @@ export function Assignees({ task, members, readOnly, onChange }: Props) {
           </Form>
         </details>
       )}
-    </>
+    </section>
   );
 }

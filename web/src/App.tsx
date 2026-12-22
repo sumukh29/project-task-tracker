@@ -11,6 +11,9 @@ import { ProjectsPage } from './pages/ProjectsPage';
 import { SignInPage } from './pages/SignInPage';
 import { TaskPage } from './pages/TaskPage';
 import { TasksPage } from './pages/TasksPage';
+import { Brand } from './ui/Brand';
+import { Icon } from './ui/Icon';
+import { Avatar } from './ui/Person';
 
 export function App() {
   const { user, signOut } = useAuth();
@@ -21,21 +24,25 @@ export function App() {
   const isManager = user.role === 'manager';
 
   return (
-    <>
-      <header>
-        <strong>Task Tracker</strong>
+    <div className="shell">
+      <header className="menu">
+        <Brand />
         <nav>
-          <NavLink to="/">Dashboard</NavLink>
-          <NavLink to="/my-tasks">My tasks</NavLink>
-          <NavLink to="/tasks" end>All tasks</NavLink>
-          <NavLink to="/projects">Projects</NavLink>
+          <NavLink to="/"><Icon name="dashboard" />Dashboard</NavLink>
+          <NavLink to="/my-tasks"><Icon name="mine" />My tasks</NavLink>
+          <NavLink to="/tasks" end><Icon name="tasks" />All tasks</NavLink>
+          <NavLink to="/projects"><Icon name="projects" />Projects</NavLink>
           <AlertsLink />
-          {isManager && <NavLink to="/people">People</NavLink>}
+          {isManager && <NavLink to="/people"><Icon name="people" />People</NavLink>}
         </nav>
-        <span className="who">{user.name}</span>
-        <button className="plain" onClick={() => signOut().catch((err) => setError(messageOf(err)))}>
-          Sign out
-        </button>
+        <div className="account">
+          <Avatar name={user.name} />
+          <div>
+            <strong>{user.name}</strong>
+            <span className="muted-role small">{isManager ? 'Manager' : 'Member'}</span>
+          </div>
+          <button onClick={() => signOut().catch((err) => setError(messageOf(err)))}>Sign out</button>
+        </div>
       </header>
       <main className="page">
         {error && <p className="error" role="alert">{error}</p>}
@@ -51,6 +58,6 @@ export function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
-    </>
+    </div>
   );
 }
