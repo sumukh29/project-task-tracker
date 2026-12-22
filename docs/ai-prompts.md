@@ -12,6 +12,17 @@ messages were only screenshots of the live site, and those are described rather 
 
 ### Prompt
 
+> Suggest an overall workflow for this assignment.
+
+> The assignment will be assessed on the ten features listed in README.md. All ten are must-haves.
+
+> Suggest suitable options for the technology stack.
+
+> I am satisfied with the plan. What is the next step?
+
+### Task briefs drafted by Claude
+
+At the start, Claude turned the brief into task briefs for itself. These two shortened extracts shaped the planning:
 
 > Draft a first version of the tables, relationships and constraints for docs/schema.md, including blockers,
 > permanent history and overdue alert dismissals. Draft entries for docs/decisions.md on the gaps in the brief: how
@@ -54,8 +65,28 @@ Six sessions of working code with server tests, pushed in small commits.
 - **The bulk report was ambiguous.** It said "done" for each success, which could be read as the status Done. It now
   says "changed".
 
+## 3. Hosting
 
-## 3. Checking the result against the brief
+### Prompt
+
+> Where do I find the demo password?
+
+> Is this name suitable for the Blueprint?
+
+I sent these with screenshots of the Neon and Render setup screens, to check which options to choose.
+
+### What you got
+
+Step-by-step guidance, and the `render.yaml` file that defines the service.
+
+### What you corrected
+
+- **The first `render.yaml` had no region.** The server would have run in Oregon, far from the database in Singapore,
+  and the region cannot be changed later. This was fixed before the service was created (commit `2a87675`).
+- **Claude said every push would deploy automatically, and it did not.** The live site was still on the old version.
+  I now start each deployment in Render, and the live version is checked afterwards.
+
+## 4. Checking the result against the brief
 
 ### Prompt
 
@@ -78,7 +109,7 @@ Six sessions of working code with server tests, pushed in small commits.
 Claude reported eight of the ten goals as finished after session 4. The correct number was seven, and the report was
 corrected.
 
-## 4. Finding bugs and choosing extra features
+## 5. Finding bugs and choosing extra features
 
 ### Prompt
 
@@ -105,7 +136,7 @@ All six bugs were in code Claude had written earlier:
 - A person's total on the dashboard did not match the list it opened, because the list included Done tasks.
 - Impossible values, such as the year 0, gave an unhelpful error.
 
-## 5. Interface 
+## 6. Interface and documents
 
 ### Prompt
 
@@ -113,12 +144,33 @@ All six bugs were in code Claude had written earlier:
 
 > Should the app sign people out automatically, or after a period of inactivity?
 
+> Edit decisions.md in professional language, fill in the remaining gaps in the documents, and make the prompt log
+> more professional.
+
 ### What you got
 
-A restyle of every page in plain CSS with a few small components in `web/src/ui/`.
+A restyle of every page in plain CSS with a few small components in `web/src/ui/`, and an edited set of documents.
 Sessions stay at seven days, because the brief does not ask for an inactivity limit.
 
 ### What you corrected
 
 The first version of the restyle cut off the "Sort by" options and wrapped names badly in the menu. Both were seen in
 screenshots and fixed before the change was pushed.
+
+## 7. Reviewing the submission
+
+### Prompt
+
+> Act as the company's evaluator. Using the repository, the live site and README.md, assess without bias whether this
+> submission passes the take-home round, and list what needs improvement.
+
+### What you got
+
+A scored review based on a fresh clone and the live site. It rated the application highly, and the prompt log and git
+history as the weakest parts.
+
+### What you corrected
+
+- An edit had removed several prompts from this file and left Claude's task briefs looking like my own prompts. The
+  full log was restored.
+- `SUBMISSION.md` gave project counts that no longer matched the live site, so the counts were removed.
