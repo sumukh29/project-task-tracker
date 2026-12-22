@@ -4,6 +4,8 @@ services:
     name: project-task-tracker
     runtime: node
     plan: free
+    # Next to the database, which is also in Singapore. Every request makes several queries.
+    region: singapore
     branch: main
     # The build tools are dev dependencies, which npm skips when NODE_ENV is production.
     buildCommand: npm ci --include=dev && npm run build
