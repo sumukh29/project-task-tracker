@@ -1,36 +1,8 @@
 import request from 'supertest';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { createApp } from '../src/app.js';
-import { createDb } from '../src/db.js';
-import { migrate } from '../src/migrate.js';
-import { createUser } from '../src/users/users.js';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { app, db, PASSWORD, resetDatabase, signIn } from './helpers.js';
 
-const url = process.env.TEST_DATABASE_URL;
-if (!url) throw new Error('Set TEST_DATABASE_URL to an empty database. The tests erase it.');
-
-const db = createDb(url);
-const PASSWORD = 'correct horse';
-let app: ReturnType<typeof createApp>;
-
-beforeAll(async () => {
-  await db.query('DROP SCHEMA public CASCADE; CREATE SCHEMA public;');
-  await migrate(db);
-});
-
-beforeEach(async () => {
-  await db.query('TRUNCATE users, sessions RESTART IDENTITY');
-  await createUser(db, { email: 'Maya@example.com', name: 'Maya', role: 'manager', password: PASSWORD });
-  await createUser(db, { email: 'sam@example.com', name: 'Sam', role: 'member', password: PASSWORD });
-  app = createApp(db, { production: false }); // a new app also resets the rate limit
-});
-
-afterAll(() => db.end());
-
-async function signIn(email: string) {
-  const agent = request.agent(app);
-  await agent.post('/api/auth/login').send({ email, password: PASSWORD }).expect(200);
-  return agent;
-}
+beforeEach(resetDatabase);
 
 const newMember = { email: 'new@example.com', name: 'New', role: 'member', password: 'long enough' };
 

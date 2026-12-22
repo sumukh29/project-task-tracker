@@ -5,6 +5,8 @@ import { requireUser } from './auth/middleware.js';
 import { authRoutes } from './auth/routes.js';
 import type { Db } from './db.js';
 import { errorHandler, HttpError } from './errors.js';
+import { projectRoutes } from './projects/routes.js';
+import { taskRoutes } from './tasks/routes.js';
 import { userRoutes } from './users/routes.js';
 
 const WEB_DIR = fileURLToPath(new URL('../../web/dist/', import.meta.url));
@@ -26,6 +28,8 @@ export function createApp(db: Db, options: { production: boolean }): Express {
   // Every API route added below this line needs a signed-in user.
   app.use('/api', requireUser(db));
   app.use('/api/users', userRoutes(db));
+  app.use('/api/projects', projectRoutes(db));
+  app.use('/api', taskRoutes(db));
   app.use('/api', () => {
     throw new HttpError(404, 'Not found');
   });
