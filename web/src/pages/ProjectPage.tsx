@@ -1,4 +1,4 @@
-import { Link, useParams } from 'react-router';
+import { Link, useParams, useSearchParams } from 'react-router';
 import { api, type Project, type Task, type User } from '../api';
 import { useAuth } from '../auth';
 import { Form } from '../Form';
@@ -26,15 +26,17 @@ export function ProjectPage() {
         <strong>Owner:</strong> {project.ownerName}<br />
         <strong>Members:</strong> {members.map((member) => member.name).join(', ')}
       </p>
-      <ProjectTasks project={project} />
+      <ProjectTasks project={project} isManager={user?.role === 'manager'} />
       {user?.role === 'manager' && <ManageProject project={project} members={members} onChange={reload} />}
     </>
   );
 }
 
-function ProjectTasks({ project }: { project: Project }) {
+function ProjectTasks({ project, isManager }: { project: Project; isManager: boolean }) {
+  const [search] = useSearchParams();
+  const deleted = isManager && search.get('tasks') === 'deleted';
   const path = `/projects/${project.id}/tasks`;
-  const { data, error, reload } = useLoad<{ tasks: Task[] }>(path);
+  const { data, error, reload } = useLoad<{ tasks: Task[] }>(deleted ? `${path}?deleted=true` : path);
 
   async function create(values: Record<string, string>) {
     await api('POST', path, taskFromForm(values));
@@ -44,8 +46,8 @@ function ProjectTasks({ project }: { project: Project }) {
   if (error) return <p className="error">{error}</p>;
   return (
     <>
-      <h2>Tasks</h2>
-      {data?.tasks.length === 0 && <p>This project has no tasks yet.</p>}
+      <h2>{deleted ? 'Deleted tasks' : 'Tasks'}</h2>
+      {data?.tasks.length === 0 && <p>{deleted ? 'No tasks have been deleted.' : 'This project has no tasks yet.'}</p>}
       {data && data.tasks.length > 0 && (
         <table>
           <thead>
@@ -64,13 +66,20 @@ function ProjectTasks({ project }: { project: Project }) {
           </tbody>
         </table>
       )}
-      {!project.archivedAt && (
+      {!project.archivedAt && !deleted && (
         <details>
           <summary>New task</summary>
           <Form button="Create task" onSubmit={create} clearAfter>
             <TaskFields />
           </Form>
         </details>
+      )}
+      {isManager && (
+        <p>
+          {deleted
+            ? <Link to={`/projects/${project.id}`}>Show current tasks</Link>
+            : <Link to={`/projects/${project.id}?tasks=deleted`}>Show deleted tasks</Link>}
+        </p>
       )}
     </>
   );

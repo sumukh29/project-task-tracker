@@ -1,7 +1,7 @@
-import { useState } from 'react';
-import { api, messageOf, type Project, type User } from './api';
+import { api, type Project, type User } from './api';
 import { Form } from './Form';
 import { ProjectFields } from './ProjectFields';
+import { useAction } from './useAction';
 import { useLoad } from './useLoad';
 
 interface Props {
@@ -13,17 +13,14 @@ interface Props {
 /** The part of a project's page that only managers see. */
 export function ManageProject({ project, members, onChange }: Props) {
   const { data, error: loadError } = useLoad<{ users: User[] }>('/users');
-  const [error, setError] = useState('');
+  const { run, busy, error } = useAction();
   const path = `/projects/${project.id}`;
 
-  async function change(method: string, target: string) {
-    setError('');
-    try {
+  function change(method: string, target: string) {
+    return run(async () => {
       await api(method, target);
       await onChange();
-    } catch (err) {
-      setError(messageOf(err));
-    }
+    });
   }
 
   if (loadError) return <p className="error">{loadError}</p>;
@@ -35,7 +32,7 @@ export function ManageProject({ project, members, onChange }: Props) {
       <>
         <h2>Manage project</h2>
         {errorLine}
-        <button onClick={() => change('POST', `${path}/restore`)}>Restore project</button>
+        <button disabled={busy} onClick={() => change('POST', `${path}/restore`)}>Restore project</button>
       </>
     );
   }
@@ -53,7 +50,7 @@ export function ManageProject({ project, members, onChange }: Props) {
             {member.id === project.ownerId
               ? <span className="muted"> (owner)</span>
               : (
-                <button className="plain" onClick={() => change('DELETE', `${path}/members/${member.id}`)}>
+                <button className="plain" disabled={busy} onClick={() => change('DELETE', `${path}/members/${member.id}`)}>
                   Remove <span className="visually-hidden">{member.name}</span>
                 </button>
               )}
@@ -91,7 +88,7 @@ export function ManageProject({ project, members, onChange }: Props) {
           <ProjectFields project={project} people={data.users} />
         </Form>
       </details>
-      <button className="plain" onClick={() => change('POST', `${path}/archive`)}>Archive project</button>
+      <button className="plain" disabled={busy} onClick={() => change('POST', `${path}/archive`)}>Archive project</button>
     </>
   );
 }

@@ -1,0 +1,51 @@
+import type { Priority, Status, TimelineEntry } from '../api';
+import { PRIORITY_LABELS, STATUS_LABELS } from '../labels';
+
+const FIELD_LABELS: Record<string, string> = {
+  title: 'title',
+  description: 'description',
+  priority: 'priority',
+  due_date: 'due date',
+  status: 'status',
+};
+
+function valueLabel(field: string | null, value: string | null): string {
+  if (!value) return 'nothing';
+  if (field === 'status') return STATUS_LABELS[value as Status];
+  if (field === 'priority') return PRIORITY_LABELS[value as Priority];
+  return `“${value}”`;
+}
+
+function describe(entry: TimelineEntry): string {
+  switch (entry.type) {
+    case 'created':
+      return 'created this task';
+    case 'field_changed': {
+      const from = valueLabel(entry.field, entry.oldValue);
+      const to = valueLabel(entry.field, entry.newValue);
+      return `changed the ${FIELD_LABELS[entry.field ?? ''] ?? entry.field} from ${from} to ${to}`;
+    }
+    case 'blocker_added':
+      return `added ${entry.subjectTask} as a blocking task`;
+    case 'blocker_removed':
+      return `removed ${entry.subjectTask} as a blocking task`;
+    case 'commented':
+      return 'commented';
+    case 'deleted':
+      return 'deleted this task';
+  }
+}
+
+export function Timeline({ entries }: { entries: TimelineEntry[] }) {
+  return (
+    <ol className="timeline">
+      {entries.map((entry) => (
+        <li key={entry.id}>
+          <p className="prose"><strong>{entry.actorName}</strong> {describe(entry)}</p>
+          {entry.body && <blockquote className="prose">{entry.body}</blockquote>}
+          <time className="muted" dateTime={entry.createdAt}>{new Date(entry.createdAt).toLocaleString()}</time>
+        </li>
+      ))}
+    </ol>
+  );
+}

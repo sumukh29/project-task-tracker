@@ -1,23 +1,33 @@
 import { useState } from 'react';
-import { Link, useParams } from 'react-router';
-import { api, type Project, type Task } from '../api';
+import { Link, useNavigate, useParams } from 'react-router';
+import { api, type Project, type TaskDetails } from '../api';
+import { useAuth } from '../auth';
 import { Form } from '../Form';
 import { PRIORITY_LABELS, STATUS_LABELS } from '../labels';
+import { Blockers } from '../task/Blockers';
+import { StatusMoves } from '../task/StatusMoves';
+import { Timeline } from '../task/Timeline';
 import { TaskFields, taskFromForm } from '../TaskFields';
+import { useAction } from '../useAction';
 import { useLoad } from '../useLoad';
 
 export function TaskPage() {
   const { id } = useParams();
-  const { data, error, reload } = useLoad<{ task: Task }>(`/tasks/${id}`);
+  const { data, error, reload } = useLoad<TaskDetails>(`/tasks/${id}`);
 
   if (error) return <p className="error">{error}</p>;
   if (!data) return <p>Loading…</p>;
-  return <TaskDetails key={data.task.id} task={data.task} onChange={reload} />;
+  // The key gives each task a fresh page, so a half-finished edit never carries over.
+  return <TaskView key={data.task.id} {...data} onChange={reload} />;
 }
 
-function TaskDetails({ task, onChange }: { task: Task; onChange(): Promise<void> }) {
+function TaskView({ task, blockers, moves, timeline, onChange }: TaskDetails & { onChange(): Promise<void> }) {
+  const { user } = useAuth();
   const { data } = useLoad<{ project: Project }>(`/projects/${task.projectId}`);
   const [editing, setEditing] = useState(false);
+
+  // Until the project has loaded we do not know whether it is archived, so offer nothing yet.
+  const readOnly = !data || data.project.archivedAt !== null || task.deletedAt !== null;
 
   async function save(values: Record<string, string>) {
     await api('PATCH', `/tasks/${task.id}`, taskFromForm(values));
@@ -25,10 +35,18 @@ function TaskDetails({ task, onChange }: { task: Task; onChange(): Promise<void>
     setEditing(false);
   }
 
+  async function comment(values: Record<string, string>) {
+    await api('POST', `/tasks/${task.id}/comments`, values);
+    await onChange();
+  }
+
   return (
     <>
       <p><Link to={`/projects/${task.projectId}`}>{data?.project.name ?? 'Project'}</Link></p>
       <h1>{task.title} <span className="muted">{task.key}</span></h1>
+      {task.deletedAt && <p className="notice">This task was deleted. Its history is kept, and only managers can see it.</p>}
+      {data?.project.archivedAt && <p className="notice">This project is archived, so its tasks are read-only.</p>}
+
       {editing ? (
         <>
           <Form button="Save task" onSubmit={save}><TaskFields task={task} /></Form>
@@ -42,9 +60,49 @@ function TaskDetails({ task, onChange }: { task: Task; onChange(): Promise<void>
             <dt>Due</dt><dd>{task.dueDate ?? 'No due date'}</dd>
           </dl>
           <p className="prose">{task.description || 'No description.'}</p>
-          {data && !data.project.archivedAt && <button onClick={() => setEditing(true)}>Edit task</button>}
+          {!readOnly && <StatusMoves task={task} moves={moves} onChange={onChange} />}
+          {!readOnly && (
+            <div className="actions">
+              <button className="plain" onClick={() => setEditing(true)}>Edit task</button>
+              {user?.role === 'manager' && <DeleteTask id={task.id} projectId={task.projectId} />}
+            </div>
+          )}
         </>
       )}
+
+      <Blockers task={task} blockers={blockers} readOnly={readOnly} onChange={onChange} />
+
+      <h2>Timeline</h2>
+      <Timeline entries={timeline} />
+      {!readOnly && (
+        <Form button="Add comment" onSubmit={comment} clearAfter>
+          <label>
+            Comment (cannot be edited or deleted later)
+            <textarea name="body" rows={3} maxLength={5000} required />
+          </label>
+        </Form>
+      )}
+    </>
+  );
+}
+
+function DeleteTask({ id, projectId }: { id: number; projectId: number }) {
+  const navigate = useNavigate();
+  const { run, busy, error } = useAction();
+  const [asking, setAsking] = useState(false);
+
+  async function remove() {
+    await api('DELETE', `/tasks/${id}`);
+    navigate(`/projects/${projectId}`);
+  }
+
+  if (!asking) return <button className="plain danger" onClick={() => setAsking(true)}>Delete task</button>;
+  return (
+    <>
+      <span>Delete this task? This cannot be undone.</span>
+      <button className="danger" disabled={busy} onClick={() => run(remove)}>Yes, delete</button>
+      <button className="plain" onClick={() => setAsking(false)}>Keep it</button>
+      {error && <p className="error" role="alert">{error}</p>}
     </>
   );
 }

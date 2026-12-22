@@ -29,6 +29,29 @@ export interface Task {
   dueDate: string | null;
   createdAt: string;
   updatedAt: string;
+  deletedAt: string | null;
+}
+
+export type Blocker = Pick<Task, 'id' | 'key' | 'title' | 'status'>;
+
+export interface TimelineEntry {
+  id: string;
+  type: 'created' | 'field_changed' | 'blocker_added' | 'blocker_removed' | 'commented' | 'deleted';
+  actorName: string;
+  field: string | null;
+  oldValue: string | null;
+  newValue: string | null;
+  subjectTask: string | null;
+  body: string | null;
+  createdAt: string;
+}
+
+/** Everything the task page shows. The server decides which moves are legal. */
+export interface TaskDetails {
+  task: Task;
+  blockers: Blocker[];
+  moves: Status[];
+  timeline: TimelineEntry[];
 }
 
 export class ApiError extends Error {
