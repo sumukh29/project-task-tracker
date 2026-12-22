@@ -16,15 +16,14 @@ const WEB_DIR = fileURLToPath(new URL('../../web/dist/', import.meta.url));
 export function createApp(db: Db, options: { production: boolean }): Express {
   const app = express();
   app.disable('x-powered-by');
-  // In production one proxy sits in front of us. Trusting it gives the rate limiter
-  // the visitor's address instead of the proxy's.
+  // In production the browser's HTTPS connection ends at a proxy, which tells us about it.
   if (options.production) app.set('trust proxy', 1);
   app.use(express.json());
 
   app.get('/api/health', (_req, res) => {
     res.json({ ok: true });
   });
-  app.use('/api/auth', authRoutes(db, { secureCookies: options.production }));
+  app.use('/api/auth', authRoutes(db, { production: options.production }));
 
   // Every API route added below this line needs a signed-in user.
   app.use('/api', requireUser(db));

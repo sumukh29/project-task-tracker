@@ -1,5 +1,5 @@
 import { Router, type CookieOptions } from 'express';
-import { rateLimit } from 'express-rate-limit';
+import { ipKeyGenerator, rateLimit } from 'express-rate-limit';
 import { z } from 'zod';
 import type { Db } from '../db.js';
 import { HttpError } from '../errors.js';
@@ -16,13 +16,13 @@ const credentials = z.object(
   'Email and password are required',
 );
 
-export function authRoutes(db: Db, options: { secureCookies: boolean }): Router {
+export function authRoutes(db: Db, options: { production: boolean }): Router {
   const router = Router();
 
   const cookieOptions: CookieOptions = {
     httpOnly: true, // page scripts cannot read it
     sameSite: 'lax', // other sites cannot send it with their POST requests
-    secure: options.secureCookies,
+    secure: options.production,
     path: '/',
   };
 
@@ -31,6 +31,11 @@ export function authRoutes(db: Db, options: { secureCookies: boolean }): Router 
     windowMs: 15 * 60 * 1000,
     limit: 10,
     skipSuccessfulRequests: true,
+    // Counts each visitor separately. Render has several proxies, so req.ip is often one of theirs.
+    // Its outermost one, Cloudflare, puts the visitor's address in this header and replaces any
+    // value the visitor sent. Elsewhere anyone could fake the header, so it is ignored.
+    keyGenerator: (req) =>
+      ipKeyGenerator((options.production && req.get('cf-connecting-ip')) || req.ip || 'unknown'),
     message: { error: 'Too many failed attempts. Try again in 15 minutes.' },
   });
 

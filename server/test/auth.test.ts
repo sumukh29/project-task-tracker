@@ -1,5 +1,6 @@
 import request from 'supertest';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { createApp } from '../src/app.js';
 import { app, db, PASSWORD, resetDatabase, signIn } from './helpers.js';
 
 beforeEach(resetDatabase);
@@ -31,6 +32,18 @@ describe('signing in', () => {
     const attempt = () => request(app).post('/api/auth/login').send({ email: 'sam@example.com', password: 'nope' });
     for (let i = 0; i < 10; i++) await attempt().expect(401);
     await attempt().expect(429);
+  });
+
+  it('in production, counts the failures of each visitor separately', async () => {
+    const live = createApp(db, { production: true });
+    const attempt = (address: string) =>
+      request(live)
+        .post('/api/auth/login')
+        .set('CF-Connecting-IP', address)
+        .send({ email: 'sam@example.com', password: 'wrong' });
+    for (let i = 0; i < 10; i++) await attempt('203.0.113.1').expect(401);
+    await attempt('203.0.113.1').expect(429);
+    await attempt('203.0.113.2').expect(401);
   });
 });
 
