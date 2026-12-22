@@ -1,0 +1,21 @@
+# Render reads this file to create the service.
+services:
+  - type: web
+    name: project-task-tracker
+    runtime: node
+    plan: free
+    branch: main
+    # The build tools are dev dependencies, which npm skips when NODE_ENV is production.
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      # "sync: false" makes Render ask for the value, so it is never in the repository.
+      - key: DATABASE_URL
+        sync: false
+      - key: DEMO_PASSWORD
+        sync: false
