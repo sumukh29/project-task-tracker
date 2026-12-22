@@ -5,6 +5,32 @@ export interface User {
   role: 'manager' | 'member';
 }
 
+export interface Project {
+  id: number;
+  key: string;
+  name: string;
+  description: string;
+  ownerId: number;
+  ownerName: string;
+  archivedAt: string | null;
+}
+
+export type Priority = 'low' | 'medium' | 'high' | 'urgent';
+export type Status = 'backlog' | 'in_progress' | 'in_review' | 'blocked' | 'done';
+
+export interface Task {
+  id: number;
+  projectId: number;
+  key: string;
+  title: string;
+  description: string;
+  priority: Priority;
+  status: Status;
+  dueDate: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export class ApiError extends Error {
   constructor(
     readonly status: number,
