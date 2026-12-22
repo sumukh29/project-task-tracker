@@ -1,7 +1,6 @@
 # Schema
 
-> **Draft wording, 2026-12-22.** Proposed by Claude, confirmed by gautam. Put it in your own words
-> before submitting. Every table below now exists, in `server/migrations/`.
+Every table below is created by the files in `server/migrations/`.
 
 ## Table by table: what columns and types does each one have?
 

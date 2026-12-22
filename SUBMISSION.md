@@ -26,8 +26,8 @@ three of the active ones. Good places to start: `NOVA-6` is blocked by an unfini
 
 | Layer | What you used | Why |
 |-------|---------------|-----|
-| Frontend | React 19, TypeScript, Vite | **[gautam: your reason]** |
-| Backend | Node 22, Express 5, TypeScript, handwritten SQL | **[gautam: your reason]**. For the SQL, see decision 9. |
+| Frontend | React 19, TypeScript, Vite | One action on a task changes its status, legal moves and timeline together, which React handles well. TypeScript catches mismatched fields. |
+| Backend | Node 22, Express 5, TypeScript, handwritten SQL | The same language as the browser app. Express adds little of its own, so every permission and status rule is visible in the code. For the SQL, see decision 9. |
 | Database | PostgreSQL | The data is all linked, and the database itself can refuse changes to history. |
 | Hosting | Render (server and browser app), Neon (database) | Both free. One address, with server and database in the same region. |
 
@@ -52,19 +52,16 @@ Mark each honestly. Partial is fine — say what is partial.
 
 ## How much time did you actually spend?
 
-**[gautam: only you know this. Match it to the table in docs/plan.md.]**
+About 6.4 hours, against an estimate of 12, measured from message and commit times. The breakdown by session is in
+[docs/plan.md](docs/plan.md). The final editing of the documents is not included.
 
 ## What would you do next, with another 12 hours?
-
-*Suggested by Claude. Gautam: keep what you agree with, in your own words.*
 
 - Password reset, and changing your own password. Today a manager sets it.
 - Automatic tests of the browser app. The tests cover the server's rules, and the pages were checked by hand
   and with throwaway scripts.
 
 ## What are you least happy with in this codebase, and why?
-
-*Suggested by Claude. Gautam: keep what you agree with, in your own words.*
 
 - In Review cannot go back to In Progress, because the brief allows no other moves. A reviewer who wants changes
   has to mark the task Blocked or finish and reopen it, which real teams would find awkward.

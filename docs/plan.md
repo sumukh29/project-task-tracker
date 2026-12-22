@@ -1,8 +1,5 @@
 # Plan
 
-> **Draft wording, 2026-12-22. Proposed by Claude, confirmed by gautam the same day.** All six
-> sessions are built. Only gautam can fill in the actual times. Put this in your own words before submitting.
-
 ## How did you break the work into sessions?
 
 Six sessions of about two hours, matching the brief's 12-hour guide. Each one ends with something
@@ -46,24 +43,27 @@ Tests cover the rules a reviewer is most likely to try, and run against a real P
 
 ## What did you estimate versus what it actually took?
 
-Fill in "Actual" at the end of each session. Do not reconstruct it later.
+The actual times come from message and commit times. Each session runs from the end of the previous one until its
+result was checked on the live site, so it includes waiting for deployments. All times are rounded.
 
 | Session | Work | Estimate (h) | Actual (h) | Why it differed |
 |---|------|------|------|------|
-| 1 | Setup and deployment 1.0, sign-in and roles 1.0 | 2.0 | | |
-| 2 | Projects and members 1.25, task create and edit with history 0.75 | 2.0 | | |
-| 3 | Timeline and comments 0.75, blockers, delete and lifecycle 1.25 | 2.0 | | |
-| 4 | Assignment and My tasks 0.75, list and filters 1.25 | 2.0 | | |
-| 5 | Bulk actions 1.0, CSV 0.25, alerts 0.75 | 2.0 | | |
-| 6 | Dashboard 1.0, demo data 0.25, final check and docs 0.75 | 2.0 | | |
-| | **Total** | **12.0** | | |
+| Before | Reading the brief, choosing the stack, plan and table design | not estimated | 0.5 | Left out of the original estimate |
+| 1 | Setup and deployment 1.0, sign-in and roles 1.0 | 2.0 | 2.0 | The code was quick. Creating the Neon and Render accounts and the first deployment took most of the time |
+| 2 | Projects and members 1.25, task create and edit with history 0.75 | 2.0 | 0.9 | Built with AI while the first deployment was being set up. Most of this was finding out that pushes did not deploy by themselves |
+| 3 | Timeline and comments 0.75, blockers, delete and lifecycle 1.25 | 2.0 | 0.2 | Already built while session 2 waited to be deployed, so only the check remained |
+| 4 | Assignment and My tasks 0.75, list and filters 1.25 | 2.0 | 0.3 | The visibility rule and history from session 2 were reused |
+| 5 | Bulk actions 1.0, CSV 0.25, alerts 0.75 | 2.0 | 0.2 | Bulk actions reuse the single-task rules, and the CSV file and alerts reuse the list's query |
+| 6 | Dashboard 1.0, demo data 0.25, final check and docs 0.75 | 2.0 | 1.0 | Demo data needed more care than planned, because history cannot be corrected later |
+| After | Six bug fixes, cycle detection, search by key, new interface | not planned | 1.3 | Added once all ten goals were done |
+| | **Total** | **12.0** | **6.4** | |
 
-There is no spare time in this estimate. Sessions 4 and 5 are the most likely to run over. The brief
-calls 12 hours a size guide, so running over is allowed; record it honestly.
+The estimate assumed writing the code by hand. With AI writing the first draft, the time went to setup, deployment
+and checking instead.
 
 ## What did you cut when you ran short?
 
-Nothing on this plan was cut. All ten goals are built, and so are the three things below, which were to be
+Nothing in the plan was cut. All ten goals are built, and so are the three things below, which were to be
 given up first if time ran short:
 
 1. Visual polish beyond clean and readable

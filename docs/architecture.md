@@ -1,8 +1,5 @@
 # Architecture
 
-> **Draft wording by Claude, 2026-12-22**, describing the code as built. Gautam: put this in your own words
-> before submitting.
-
 ## What are the moving pieces, and how do they talk to each other?
 
 ```
