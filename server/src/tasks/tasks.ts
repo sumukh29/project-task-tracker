@@ -3,9 +3,9 @@ import { HttpError } from '../errors.js';
 import { lockActiveProject, visibleProjects } from '../projects/access.js';
 import type { User } from '../users/users.js';
 import { recordEvent } from './history.js';
+import type { Status } from './lifecycle.js';
 
 export type Priority = 'low' | 'medium' | 'high' | 'urgent';
-export type Status = 'backlog' | 'in_progress' | 'in_review' | 'blocked' | 'done';
 
 export interface TaskInput {
   title: string;
@@ -20,23 +20,41 @@ export interface Task extends TaskInput {
   /** The readable name, such as WEB-12. */
   key: string;
   status: Status;
+  blockedFrom: Status | null;
   createdAt: Date;
   updatedAt: Date;
+  /** Set only on deleted tasks, which only managers can open. */
+  deletedAt: Date | null;
 }
 
-// Deleted tasks are left out here, so nothing that reads through this can show one.
 const SELECT_TASK = `
   SELECT t.id, t.project_id AS "projectId", p.key || '-' || t.number AS key,
-         t.title, t.description, t.priority, t.status, t.due_date AS "dueDate",
-         t.created_at AS "createdAt", t.updated_at AS "updatedAt"
-    FROM tasks t JOIN projects p ON p.id = t.project_id AND t.deleted_at IS NULL`;
+         t.title, t.description, t.priority, t.status, t.blocked_from AS "blockedFrom",
+         t.due_date AS "dueDate", t.created_at AS "createdAt", t.updated_at AS "updatedAt",
+         t.deleted_at AS "deletedAt"
+    FROM tasks t JOIN projects p ON p.id = t.project_id`;
 
-export async function listProjectTasks(db: Db, projectId: number): Promise<Task[]> {
-  const { rows } = await db.query<Task>(`${SELECT_TASK} WHERE t.project_id = $1 ORDER BY t.number`, [projectId]);
+export async function listProjectTasks(db: Db, projectId: number, deleted = false): Promise<Task[]> {
+  const { rows } = await db.query<Task>(
+    `${SELECT_TASK} WHERE t.project_id = $1 AND (t.deleted_at IS NOT NULL) = $2 ORDER BY t.number`,
+    [projectId, deleted],
+  );
   return rows;
 }
 
+/** Finds a task that can be worked on. A deleted task counts as not found. */
 export async function getTask(db: Queryable, user: User, id: number): Promise<Task> {
+  const task = await getTaskEvenDeleted(db, user, id);
+  if (task.deletedAt) throw new HttpError(404, 'Task not found');
+  return task;
+}
+
+/** For reading only: managers can still open a deleted task to see its history. */
+export async function getTaskToRead(db: Queryable, user: User, id: number): Promise<Task> {
+  return user.role === 'manager' ? getTaskEvenDeleted(db, user, id) : getTask(db, user, id);
+}
+
+async function getTaskEvenDeleted(db: Queryable, user: User, id: number): Promise<Task> {
   const params: unknown[] = [id];
   const { rows } = await db.query<Task>(`${SELECT_TASK} WHERE t.id = $1 AND ${visibleProjects(user, params)}`, params);
   if (!rows[0]) throw new HttpError(404, 'Task not found');
@@ -79,7 +97,7 @@ export function updateTask(db: Db, user: User, id: number, changes: Partial<Task
       const newValue = changes[field];
       if (newValue === undefined || newValue === before[field]) continue;
       const column = COLUMNS[field]; // from the fixed list above, never from the request
-      await tx.query(`UPDATE tasks SET ${column} = $2, updated_at = now() WHERE id = $1`, [id, newValue]);
+      await tx.query(`UPDATE tasks SET ${column} = $2 WHERE id = $1`, [id, newValue]);
       await recordEvent(tx, id, user.id, {
         type: 'field_changed',
         field: column,
@@ -92,7 +110,7 @@ export function updateTask(db: Db, user: User, id: number, changes: Partial<Task
 }
 
 /** Holds the task's project, which every change does first, so changes run one at a time. */
-async function lockTask(tx: Queryable, user: User, id: number): Promise<Task> {
+export async function lockTask(tx: Queryable, user: User, id: number): Promise<Task> {
   const { projectId } = await getTask(tx, user, id);
   await lockActiveProject(tx, user, projectId);
   // Read again: someone may have changed the task while we waited for the lock.
