@@ -129,5 +129,9 @@
 - **A project's owner is always a member of it.** Change the owner before removing them. Owning a
   project gives no extra permissions.
 - **There is no public sign-up.** Managers add people. The brief asks only for sign-in.
+- **Bulk changes run in the order the tasks are listed.** If a task comes before its own blocker, moving
+  both to Done refuses the first one. Applying the change again to that task then works.
+- **CSV cells that start with `=`, `+`, `-` or `@` get a leading quote mark**, so that a spreadsheet does
+  not run a task title as a formula.
 - **On the dashboard, a task with two assignees counts once for each,** so that breakdown can add up to
   more than the total.

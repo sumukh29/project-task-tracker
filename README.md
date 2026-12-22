@@ -6,7 +6,7 @@ One internal tool for a services company to run its projects and tasks. The full
 **Built so far:** sign-in with manager and member roles, projects with members and
 archiving, tasks with status rules and blocking tasks, and a timeline with comments that cannot be
 edited or deleted. Tasks can be assigned to project members, and one list searches, filters and sorts
-tasks across projects.
+tasks across projects, changes many at once and exports to CSV. Overdue tasks raise alerts.
 
 - `server/`: Express API. In production it also serves the browser app.
 - `web/`: React browser app.
