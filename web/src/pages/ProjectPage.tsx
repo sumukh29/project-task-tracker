@@ -2,8 +2,8 @@ import { Link, useParams, useSearchParams } from 'react-router';
 import { api, type Project, type Task, type User } from '../api';
 import { useAuth } from '../auth';
 import { Form } from '../Form';
-import { PRIORITY_LABELS, STATUS_LABELS } from '../labels';
 import { ManageProject } from '../ManageProject';
+import { TaskTable } from '../task/TaskTable';
 import { TaskFields, taskFromForm } from '../TaskFields';
 import { useLoad } from '../useLoad';
 
@@ -49,22 +49,7 @@ function ProjectTasks({ project, isManager }: { project: Project; isManager: boo
       <h2>{deleted ? 'Deleted tasks' : 'Tasks'}</h2>
       {data?.tasks.length === 0 && <p>{deleted ? 'No tasks have been deleted.' : 'This project has no tasks yet.'}</p>}
       {data && data.tasks.length > 0 && (
-        <table>
-          <thead>
-            <tr><th>Task</th><th>Title</th><th>Status</th><th>Priority</th><th>Due</th></tr>
-          </thead>
-          <tbody>
-            {data.tasks.map((task) => (
-              <tr key={task.id}>
-                <td>{task.key}</td>
-                <td><Link to={`/tasks/${task.id}`}>{task.title}</Link></td>
-                <td>{STATUS_LABELS[task.status]}</td>
-                <td>{PRIORITY_LABELS[task.priority]}</td>
-                <td>{task.dueDate ?? '–'}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <TaskTable tasks={data.tasks} />
       )}
       {!project.archivedAt && !deleted && (
         <details>

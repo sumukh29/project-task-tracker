@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
-import { api, type Project, type TaskDetails } from '../api';
+import { api, type Project, type TaskDetails, type User } from '../api';
 import { useAuth } from '../auth';
 import { Form } from '../Form';
 import { PRIORITY_LABELS, STATUS_LABELS } from '../labels';
+import { Assignees } from '../task/Assignees';
 import { Blockers } from '../task/Blockers';
+import { DueDate } from '../task/DueDate';
 import { StatusMoves } from '../task/StatusMoves';
 import { Timeline } from '../task/Timeline';
 import { TaskFields, taskFromForm } from '../TaskFields';
@@ -23,7 +25,7 @@ export function TaskPage() {
 
 function TaskView({ task, blockers, moves, timeline, onChange }: TaskDetails & { onChange(): Promise<void> }) {
   const { user } = useAuth();
-  const { data } = useLoad<{ project: Project }>(`/projects/${task.projectId}`);
+  const { data } = useLoad<{ project: Project; members: User[] }>(`/projects/${task.projectId}`);
   const [editing, setEditing] = useState(false);
 
   // Until the project has loaded we do not know whether it is archived, so offer nothing yet.
@@ -57,7 +59,7 @@ function TaskView({ task, blockers, moves, timeline, onChange }: TaskDetails & {
           <dl>
             <dt>Status</dt><dd>{STATUS_LABELS[task.status]}</dd>
             <dt>Priority</dt><dd>{PRIORITY_LABELS[task.priority]}</dd>
-            <dt>Due</dt><dd>{task.dueDate ?? 'No due date'}</dd>
+            <dt>Due</dt><dd><DueDate task={task} /></dd>
           </dl>
           <p className="prose">{task.description || 'No description.'}</p>
           {!readOnly && <StatusMoves task={task} moves={moves} onChange={onChange} />}
@@ -70,6 +72,7 @@ function TaskView({ task, blockers, moves, timeline, onChange }: TaskDetails & {
         </>
       )}
 
+      <Assignees task={task} members={data?.members ?? []} readOnly={readOnly} onChange={onChange} />
       <Blockers task={task} blockers={blockers} readOnly={readOnly} onChange={onChange} />
 
       <h2>Timeline</h2>

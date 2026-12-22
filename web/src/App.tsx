@@ -8,6 +8,7 @@ import { ProjectPage } from './pages/ProjectPage';
 import { ProjectsPage } from './pages/ProjectsPage';
 import { SignInPage } from './pages/SignInPage';
 import { TaskPage } from './pages/TaskPage';
+import { TasksPage } from './pages/TasksPage';
 
 export function App() {
   const { user, signOut } = useAuth();
@@ -23,6 +24,8 @@ export function App() {
         <strong>Task Tracker</strong>
         <nav>
           <NavLink to="/">Home</NavLink>
+          <NavLink to="/my-tasks">My tasks</NavLink>
+          <NavLink to="/tasks" end>All tasks</NavLink>
           <NavLink to="/projects">Projects</NavLink>
           {isManager && <NavLink to="/people">People</NavLink>}
         </nav>
@@ -37,6 +40,8 @@ export function App() {
           <Route path="/" element={<HomePage />} />
           <Route path="/projects" element={<ProjectsPage />} />
           <Route path="/projects/:id" element={<ProjectPage />} />
+          <Route path="/my-tasks" element={<TasksPage key="mine" mine />} />
+          <Route path="/tasks" element={<TasksPage key="all" />} />
           <Route path="/tasks/:id" element={<TaskPage />} />
           {isManager && <Route path="/people" element={<PeoplePage />} />}
           <Route path="*" element={<Navigate to="/" replace />} />

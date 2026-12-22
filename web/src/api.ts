@@ -18,9 +18,15 @@ export interface Project {
 export type Priority = 'low' | 'medium' | 'high' | 'urgent';
 export type Status = 'backlog' | 'in_progress' | 'in_review' | 'blocked' | 'done';
 
+export interface Person {
+  id: number;
+  name: string;
+}
+
 export interface Task {
   id: number;
   projectId: number;
+  projectName: string;
   key: string;
   title: string;
   description: string;
@@ -30,17 +36,36 @@ export interface Task {
   createdAt: string;
   updatedAt: string;
   deletedAt: string | null;
+  assignees: Person[];
+  overdue: boolean;
+}
+
+export interface TaskPage {
+  tasks: Task[];
+  /** How many tasks match, on all pages together. */
+  total: number;
+  page: number;
+  pageSize: number;
 }
 
 export type Blocker = Pick<Task, 'id' | 'key' | 'title' | 'status'>;
 
 export interface TimelineEntry {
   id: string;
-  type: 'created' | 'field_changed' | 'blocker_added' | 'blocker_removed' | 'commented' | 'deleted';
+  type:
+    | 'created'
+    | 'field_changed'
+    | 'assigned'
+    | 'unassigned'
+    | 'blocker_added'
+    | 'blocker_removed'
+    | 'commented'
+    | 'deleted';
   actorName: string;
   field: string | null;
   oldValue: string | null;
   newValue: string | null;
+  subjectUser: string | null;
   subjectTask: string | null;
   body: string | null;
   createdAt: string;

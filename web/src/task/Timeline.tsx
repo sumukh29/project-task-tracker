@@ -25,6 +25,10 @@ function describe(entry: TimelineEntry): string {
       const to = valueLabel(entry.field, entry.newValue);
       return `changed the ${FIELD_LABELS[entry.field ?? ''] ?? entry.field} from ${from} to ${to}`;
     }
+    case 'assigned':
+      return `assigned ${entry.subjectUser}`;
+    case 'unassigned':
+      return `unassigned ${entry.subjectUser}`;
     case 'blocker_added':
       return `added ${entry.subjectTask} as a blocking task`;
     case 'blocker_removed':
