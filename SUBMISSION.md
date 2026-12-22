@@ -12,8 +12,8 @@ Fill this in and commit it. This is the first file we open.
 The free server sleeps after 15 minutes without visitors. The first page can then take about a minute to
 load, and it is quick after that.
 
-The demo data is five active projects and an archived one. The manager sees them all, and the member sees only
-three of the active ones. Good places to start: `NOVA-6` is blocked by an unfinished task, and `MERC-4` is overdue.
+The demo data covers several active projects and an archived one. The manager sees them all, and the member sees
+only the ones they belong to. Good places to start: `NOVA-6` is blocked by an unfinished task, and `MERC-4` is overdue.
 
 ## Demo credentials
 
