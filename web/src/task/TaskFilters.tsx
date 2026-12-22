@@ -38,7 +38,7 @@ export function TaskFilters({ options: choices, search, onChange, hideAssignee }
       {/* The key refills the box when the address changes, such as with the Back button. */}
       <form className="filters" role="search" key={search.get('text')} onSubmit={searchText}>
         <label>
-          Search titles and descriptions
+          Search titles and descriptions, or a task key
           <input name="text" type="search" maxLength={200} defaultValue={search.get('text') ?? ''} />
         </label>
         <button>Search</button>

@@ -53,6 +53,12 @@ describe('filters', () => {
     expect(await titles(maya, 'text=cover')).toEqual(['Due today']);
   });
 
+  it('finds a task by its whole key', async () => {
+    for (let i = 4; i <= 10; i++) await maya.post('/api/projects/1/tasks').send({ title: `Task ${i}` }).expect(201);
+    expect(await titles(maya, 'text=web-1')).toEqual(['Late']); // and not WEB-10
+    expect(await titles(sam, 'text=APP-1')).toEqual([]); // a project Sam cannot see
+  });
+
   it('treats % and _ as ordinary characters', async () => {
     expect(await titles(maya, `text=${encodeURIComponent('100%')}`)).toEqual(['Due today']);
     expect(await titles(maya, 'text=_')).toEqual([]);

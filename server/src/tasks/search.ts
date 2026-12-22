@@ -39,7 +39,11 @@ export function whereTasks(user: User, filters: TaskFilters): { where: string; p
   if (filters.text) {
     // % and _ mean "anything" to ILIKE, so escape them to search for the characters themselves.
     const pattern = value(`%${filters.text.replace(/[\\%_]/g, '\\$&')}%`);
-    conditions.push(`(t.title ILIKE ${pattern} OR t.description ILIKE ${pattern})`);
+    // A key must match in full, or WEB-1 would also find WEB-10 to WEB-19.
+    const key = value(filters.text.toUpperCase());
+    conditions.push(
+      `(t.title ILIKE ${pattern} OR t.description ILIKE ${pattern} OR p.key || '-' || t.number = ${key})`,
+    );
   }
   if (filters.projectId) conditions.push(`t.project_id = ${value(filters.projectId)}`);
   if (filters.status === 'open') conditions.push("t.status <> 'done'");
