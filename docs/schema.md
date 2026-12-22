@@ -2,7 +2,7 @@
 
 > **Draft wording, 2026-12-22.** Proposed by Claude, confirmed by gautam. Put it in your own words
 > before submitting. Built so far, in `server/migrations/`: `users`, `sessions`, `projects`,
-> `project_members`, `tasks` and `task_events`. The other tables arrive with the features that use them.
+> `project_members`, `tasks`, `task_events` and `task_dependencies`. The other tables arrive with the features that use them.
 
 ## Table by table: what columns and types does each one have?
 

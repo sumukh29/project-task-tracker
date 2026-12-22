@@ -4,7 +4,8 @@ One internal tool for a services company to run its projects and tasks. The full
 [docs/brief.md](docs/brief.md).
 
 **Built so far:** sign-in with manager and member roles, projects with members and
-archiving, and creating and editing tasks. Every task change is saved to a history that cannot be edited.
+archiving, tasks with status rules and blocking tasks, and a timeline with comments that cannot be
+edited or deleted.
 
 - `server/`: Express API. In production it also serves the browser app.
 - `web/`: React browser app.
