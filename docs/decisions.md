@@ -3,15 +3,14 @@
 > **Draft wording, 2026-12-22.** Decision 1 was made by gautam. The rest were proposed by Claude and confirmed
 > by gautam the same day. Put the reasons in your own words before submitting.
 >
-> The brief requires at least one decision you later reversed. None has been reversed yet. When one
-> really is, add a **Later reversed:** line to it saying what changed your mind.
+> The brief requires at least one decision that was later reversed. That is decision 10.
 
 ## Decision 1: React, Node/Express and PostgreSQL
 
 - **Status:** chosen by gautam, 2026-12-22
 - **Chose:** React in the browser, Express on the server, PostgreSQL for data.
-- **Rejected:** <gautam: which alternatives did you consider?>
-- **Why:** <gautam: your own reason, for example what you can explain most confidently.> The data also
+- **Rejected:** **[gautam: which alternatives did you consider?]**
+- **Why:** **[gautam: your own reason, for example what you can explain most confidently.]** The data also
   suits a relational database, since projects, people and tasks are all linked.
 
 ## Decision 2: Deleting a task hides it and keeps its history
@@ -103,8 +102,11 @@
 ## Decision 10: Changes lock the whole project, not single tasks
 
 - **Status:** made by Claude while building session 2; to be confirmed by gautam
-- **Chose:** Every change to a project or its tasks first locks the project's row until it is saved.
-- **Rejected:** Locking only the tasks involved, which the first table design suggested.
+- **First chose:** Moving a task to Done locks that task and its blockers. This was in the confirmed table
+  design (commit `4b1e897`).
+- **Later reversed:** While building session 2, it became clear that this protected only one rule. Someone
+  could still edit a task while its project was being archived, for example. Now every change to a project
+  or its tasks first locks the project's row until it is saved.
 - **Why:** Several rules involve more than one row: task numbers, archiving, membership, and blocking
   tasks. One lock covers all of them, and there is one rule to remember. The cost is that two changes in
   the same project wait for each other. Each takes milliseconds and reading never waits, so a team this

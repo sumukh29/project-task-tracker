@@ -1,7 +1,7 @@
 # Plan
 
-> **Draft wording, 2026-12-22. Proposed by Claude, confirmed by gautam the same day.** Nothing is built yet, so
-> actual times and cuts are blank. Put this in your own words before submitting.
+> **Draft wording, 2026-12-22. Proposed by Claude, confirmed by gautam the same day.** All six
+> sessions are built. Only gautam can fill in the actual times. Put this in your own words before submitting.
 
 ## How did you break the work into sessions?
 
@@ -63,12 +63,11 @@ calls 12 hours a size guide, so running over is allowed; record it honestly.
 
 ## What did you cut when you ran short?
 
-Nothing yet. Record real cuts here as they happen.
-
-All ten goals stay in. If time runs short, the plan is to give things up in this order:
+Nothing on this plan was cut. All ten goals are built, and so are the three things below, which were to be
+given up first if time ran short:
 
 1. Visual polish beyond clean and readable
 2. The managers' view of deleted tasks (their history is still kept in the database)
 3. Tests for anything outside the list above
 
-None of the stretch ideas are planned.
+None of the stretch ideas were planned or built.
