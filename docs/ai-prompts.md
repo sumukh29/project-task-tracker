@@ -97,3 +97,25 @@ Confirmation that both features behave as the brief asks, and the start of sessi
   the message was corrected.
 - **The bulk report said "done" for each success.** That could be read as the status Done, so it now says
   "changed".
+
+## Looking for bugs
+
+### Prompt
+
+> according to you which all additional feature can benefit this webpage, also detect any bugs we have as of now while making sure it does not override the 10 must have requirements mentioned in readme.md
+
+### What you got
+
+Claude read the code against the ten goals and tried the suspicious cases in a browser. It found six bugs in its own
+earlier work and fixed them, with tests for the server ones.
+
+### What you corrected
+
+- **Saving an edit form could undo a colleague's change**, because the form sent every field. It now sends only
+  the fields you changed.
+- **A page could stay on "Loading…"** if you moved to another task while the first was still refreshing.
+- **When a session ended, the pages only showed an error.** The sign-in page now appears.
+- **The limit on failed sign-ins counted Render's proxies, not visitors.** On the live site the count restarted in
+  the middle of one connection.
+- **A person's number on the dashboard did not match the list it opened**, because the list included Done tasks.
+- **Some impossible values gave "Something went wrong"**, such as the year 0. The message now explains it.
