@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import { api, ApiError, messageOf, type User } from './api';
+import { api, ApiError, messageOf, SIGNED_OUT_EVENT, type User } from './api';
 
 interface Auth {
   user: User | null;
@@ -27,6 +27,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (err instanceof ApiError && err.status === 401) setUser(null);
         else setError(messageOf(err));
       });
+  }, []);
+
+  // Shows the sign-in page when a session ends. The address stays, so signing in returns there.
+  useEffect(() => {
+    const forget = () => setUser(null);
+    window.addEventListener(SIGNED_OUT_EVENT, forget);
+    return () => window.removeEventListener(SIGNED_OUT_EVENT, forget);
   }, []);
 
   async function signIn(email: string, password: string) {

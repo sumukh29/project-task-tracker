@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
-import { api, type Project, type TaskDetails, type User } from '../api';
+import { api, changedFields, type Project, type Task, type TaskDetails, type User } from '../api';
 import { useAuth } from '../auth';
 import { Form } from '../Form';
 import { PRIORITY_LABELS, STATUS_LABELS } from '../labels';
@@ -26,15 +26,16 @@ export function TaskPage() {
 function TaskView({ task, blockers, moves, timeline, onChange }: TaskDetails & { onChange(): Promise<void> }) {
   const { user } = useAuth();
   const { data } = useLoad<{ project: Project; members: User[] }>(`/projects/${task.projectId}`);
-  const [editing, setEditing] = useState(false);
+  // The task as it was when editing began, or null when not editing.
+  const [editing, setEditing] = useState<Task | null>(null);
 
   // Until the project has loaded we do not know whether it is archived, so offer nothing yet.
   const readOnly = !data || data.project.archivedAt !== null || task.deletedAt !== null;
 
-  async function save(values: Record<string, string>) {
-    await api('PATCH', `/tasks/${task.id}`, taskFromForm(values));
+  async function save(before: Task, values: Record<string, string>) {
+    await api('PATCH', `/tasks/${task.id}`, changedFields(before, taskFromForm(values)));
     await onChange();
-    setEditing(false);
+    setEditing(null);
   }
 
   async function comment(values: Record<string, string>) {
@@ -51,8 +52,8 @@ function TaskView({ task, blockers, moves, timeline, onChange }: TaskDetails & {
 
       {editing ? (
         <>
-          <Form button="Save task" onSubmit={save}><TaskFields task={task} /></Form>
-          <button className="plain below" onClick={() => setEditing(false)}>Cancel</button>
+          <Form button="Save task" onSubmit={(values) => save(editing, values)}><TaskFields task={editing} /></Form>
+          <button className="plain below" onClick={() => setEditing(null)}>Cancel</button>
         </>
       ) : (
         <>
@@ -65,7 +66,7 @@ function TaskView({ task, blockers, moves, timeline, onChange }: TaskDetails & {
           {!readOnly && <StatusMoves task={task} moves={moves} onChange={onChange} />}
           {!readOnly && (
             <div className="actions">
-              <button className="plain" onClick={() => setEditing(true)}>Edit task</button>
+              <button className="plain" onClick={() => setEditing(task)}>Edit task</button>
               {user?.role === 'manager' && <DeleteTask id={task.id} projectId={task.projectId} />}
             </div>
           )}

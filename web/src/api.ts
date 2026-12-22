@@ -107,6 +107,9 @@ export class ApiError extends Error {
 /** Sent on the window after every change, so that the alert count can stay up to date. */
 export const CHANGED_EVENT = 'tracker:changed';
 
+/** Sent on the window when the server no longer knows who we are, such as after a week. */
+export const SIGNED_OUT_EVENT = 'tracker:signed-out';
+
 /** Calls the server and returns its JSON, or throws an ApiError with the server's message. */
 export async function api<T = void>(method: string, path: string, body?: unknown): Promise<T> {
   const response = await fetch(`/api${path}`, {
@@ -116,10 +119,20 @@ export async function api<T = void>(method: string, path: string, body?: unknown
   });
   const data = response.status === 204 ? undefined : await response.json().catch(() => undefined);
   if (!response.ok) {
+    if (response.status === 401) window.dispatchEvent(new Event(SIGNED_OUT_EVENT));
     throw new ApiError(response.status, data?.error ?? 'The server did not respond properly. Try again.');
   }
   if (method !== 'GET') window.dispatchEvent(new Event(CHANGED_EVENT));
   return data as T;
+}
+
+/**
+ * Keeps only the fields that differ from what the form first showed. Sending the others too
+ * would undo a change that someone else saved while the form was open.
+ */
+export function changedFields<T extends object>(before: T, after: Partial<T>): Partial<T> {
+  const entries = Object.entries(after).filter(([name, value]) => value !== before[name as keyof T]);
+  return Object.fromEntries(entries) as Partial<T>;
 }
 
 export function messageOf(error: unknown): string {

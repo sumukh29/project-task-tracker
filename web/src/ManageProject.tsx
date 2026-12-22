@@ -1,4 +1,4 @@
-import { api, type Project, type User } from './api';
+import { api, changedFields, type Project, type User } from './api';
 import { Form } from './Form';
 import { ProjectFields } from './ProjectFields';
 import { useAction } from './useAction';
@@ -78,10 +78,12 @@ export function ManageProject({ project, members, onChange }: Props) {
       {errorLine}
       <details>
         <summary>Edit details</summary>
+        {/* The key refills the form when the project's details change. */}
         <Form
+          key={JSON.stringify(project)}
           button="Save project"
           onSubmit={async (values) => {
-            await api('PATCH', path, { ...values, ownerId: Number(values.ownerId) });
+            await api('PATCH', path, changedFields(project, { ...values, ownerId: Number(values.ownerId) }));
             await onChange();
           }}
         >
