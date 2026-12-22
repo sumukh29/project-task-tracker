@@ -1,7 +1,7 @@
 import type { Status } from './lifecycle.js';
 
 // "Overdue" has to mean the same for everyone, so the whole company shares one time zone.
-const TIME_ZONE = process.env.COMPANY_TIME_ZONE ?? 'Asia/Kolkata';
+export const TIME_ZONE = process.env.COMPANY_TIME_ZONE ?? 'Asia/Kolkata';
 
 /** Today's date for the company, as YYYY-MM-DD. */
 export function today(): string {

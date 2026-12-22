@@ -3,6 +3,7 @@ import { fileURLToPath } from 'node:url';
 import express, { type Express } from 'express';
 import { requireUser } from './auth/middleware.js';
 import { authRoutes } from './auth/routes.js';
+import { getDashboard } from './dashboard/dashboard.js';
 import type { Db } from './db.js';
 import { errorHandler, HttpError } from './errors.js';
 import { projectRoutes } from './projects/routes.js';
@@ -30,6 +31,9 @@ export function createApp(db: Db, options: { production: boolean }): Express {
   app.use('/api/users', userRoutes(db));
   app.use('/api/projects', projectRoutes(db));
   app.use('/api', taskRoutes(db));
+  app.get('/api/dashboard', async (req, res) => {
+    res.json(await getDashboard(db, req.user!));
+  });
   app.use('/api', () => {
     throw new HttpError(404, 'Not found');
   });
