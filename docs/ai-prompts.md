@@ -98,7 +98,7 @@ Confirmation that both features behave as the brief asks, and the start of sessi
 - **The bulk report said "done" for each success.** That could be read as the status Done, so it now says
   "changed".
 
-## Looking for bugs
+## Looking for bugs and extra features
 
 ### Prompt
 
@@ -119,3 +119,14 @@ earlier work and fixed them, with tests for the server ones.
   the middle of one connection.
 - **A person's number on the dashboard did not match the list it opened**, because the list included Done tasks.
 - **Some impossible values gave "Something went wrong"**, such as the year 0. The message now explains it.
+
+### Prompt
+
+> out of all these optional features what all did we implemented?
+
+> yes
+
+### What you got
+
+None had been built. Claude suggested cycle detection, search by task key and a drag-and-drop board, and
+recommended only the first two. "yes" approved those two.

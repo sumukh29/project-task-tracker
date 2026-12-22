@@ -119,8 +119,12 @@
 - **"Blocked" and "has a blocking task" are separate.** A blocking task only prevents Done. It does not
   change the status by itself.
 - **A Done task cannot be given an unfinished blocker.** Reopen it first.
-- **Longer blocking loops (A → B → C → A) are not detected.** The brief lists that as a stretch idea.
-  Direct two-way blocking is refused.
+- **Blocking loops of any length (A → B → C → A) are refused.** The first version caught only two tasks
+  blocking each other, because the brief lists longer loops as a stretch idea. They were added once all ten
+  goals were done, since tasks in a loop can never finish. The project lock from decision 10 makes the check safe:
+  nobody can add another link between the check and the save.
+- **Search also finds a task by its whole key**, such as `NOVA-6`. A partial key finds nothing, because
+  `NOVA-1` would otherwise also find `NOVA-10`.
 - **Overdue** means the due date is before today in one company time zone, set by
   `COMPANY_TIME_ZONE` (India's by default). Weeks
   start on Monday, and "due this week" runs from today to Sunday, so it never overlaps with overdue.

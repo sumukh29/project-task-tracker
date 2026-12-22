@@ -70,4 +70,4 @@ given up first if time ran short:
 2. The managers' view of deleted tasks (their history is still kept in the database)
 3. Tests for anything outside the list above
 
-None of the stretch ideas were planned or built.
+None of the stretch ideas were planned. Cycle detection was added after all ten goals were done.

@@ -154,6 +154,7 @@ helpful message.
 | An assignee is a member of the task's project | Who may do what (manager or member) |
 | A blocking task is in the same project, and is not the task itself | Which status moves are legal |
 | Two tasks cannot block each other directly | No move to Done while a blocker is unfinished |
+| | No longer loops of blocking tasks (A → B → C → A) |
 | `blocked_from` is set exactly when the status is blocked | Unassigning someone before removing them from a project |
 | `completed_at` is set exactly when the status is done | Writing a history entry with every change |
 | History rows cannot be updated or deleted (triggers) | Archived projects are read-only until restored |

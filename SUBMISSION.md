@@ -48,6 +48,8 @@ Mark each honestly. Partial is fine — say what is partial.
 | 9 | History you cannot rewrite | Done | Database triggers refuse edits and deletes, not only the application. |
 | 10 | Overdue alerts | Done | A dismissal is per person, and changing the due date clears it. |
 
+**Stretch idea built:** cycle detection. Blocking tasks cannot form a loop of any length.
+
 ## How much time did you actually spend?
 
 **[gautam: only you know this. Match it to the table in docs/plan.md.]**
@@ -57,8 +59,6 @@ Mark each honestly. Partial is fine — say what is partial.
 *Suggested by Claude. Gautam: keep what you agree with, in your own words.*
 
 - Password reset, and changing your own password. Today a manager sets it.
-- Detecting longer blocking loops (A blocks B, B blocks C, C blocks A). Those tasks can never finish until
-  someone removes a link.
 - Automatic tests of the browser app. The tests cover the server's rules, and the pages were checked by hand
   and with throwaway scripts.
 

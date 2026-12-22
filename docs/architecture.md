@@ -56,7 +56,8 @@ Sam moves a task to Done.
 
 ## What did you decide *not* to build, and why?
 
-- **None of the stretch ideas.** The brief says they cannot make up for a missing goal.
+- **Most of the stretch ideas.** The brief says they cannot make up for a missing goal. Only cycle detection was
+  added, after all ten were done, because tasks that block each other in a loop can never finish.
 - **Public sign-up and password reset.** Managers add people. A reset needs an email service, which the
   brief does not ask for.
 - **Live updates.** You see other people's changes when a page loads. The server checks every change
