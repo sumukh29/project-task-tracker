@@ -16,6 +16,14 @@ const WEB_DIR = fileURLToPath(new URL('../../web/dist/', import.meta.url));
 export function createApp(db: Db, options: { production: boolean }): Express {
   const app = express();
   app.disable('x-powered-by');
+  app.use((_req, res, next) => {
+  res.set({
+      'X-Frame-Options': 'DENY', // other sites cannot show the app inside a hidden frame
+      'X-Content-Type-Options': 'nosniff', // browsers must not guess a file's type
+      'Referrer-Policy': 'same-origin', // other sites are not told which page a visitor came from
+    });
+    next();
+  });
   // In production the browser's HTTPS connection ends at a proxy, which tells us about it.
   if (options.production) app.set('trust proxy', 1);
   app.use(express.json());
