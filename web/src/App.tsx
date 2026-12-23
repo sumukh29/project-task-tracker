@@ -29,8 +29,8 @@ export function App() {
         <Brand />
         <nav>
           <NavLink to="/"><Icon name="dashboard" />Dashboard</NavLink>
-          <NavLink to="/my-tasks"><Icon name="mine" />My tasks</NavLink>
-          <NavLink to="/tasks" end><Icon name="tasks" />All tasks</NavLink>
+          <NavLink to="/my-tasks?status=open"><Icon name="mine" />My tasks</NavLink>
+          <NavLink to="/tasks?status=open" end><Icon name="tasks" />All tasks</NavLink>
           <NavLink to="/projects"><Icon name="projects" />Projects</NavLink>
           <AlertsLink />
           {isManager && <NavLink to="/people"><Icon name="people" />People</NavLink>}
