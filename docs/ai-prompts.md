@@ -174,3 +174,21 @@ history as the weakest parts.
 - An edit had removed several prompts from this file and left Claude's task briefs looking like my own prompts. The
   full log was restored.
 - `SUBMISSION.md` gave project counts that no longer matched the live site, so the counts were removed.
+
+## 8. Improvements after the review
+
+### Prompt
+
+> The review found that the tests do not run automatically on each push. How can I fix this?
+> Suggest further security or ui improvements that I can commit.
+
+### What you got
+
+Tested edits with instructions, which I committed myself: a GitHub workflow that runs the tests on every push, menu
+links that open the task lists on unfinished tasks, and three security headers with a test. Claude also wrote a study
+guide to the code.
+
+### What you corrected
+
+Nothing in these changes had to be corrected. The new header test was first run without the headers, to confirm that
+it fails when they are missing.
